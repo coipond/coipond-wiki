@@ -118,7 +118,7 @@ All of these are configured through the profile TOML (applied at `coi shell` lau
 - **Resource limits** - CPU / memory / disk I/O / max-processes / tmpfs, from the profile's `[limits.*]`.
 - **Security hardening** - coi read-only-mounts host-auto-executing sinks (`.claude/settings.json`, `.git/config`, `.husky`) so a contained agent cannot plant a payload the host later runs; the profile's `[security]` can add more protected paths.
 - **Git identity guard** - coi sets `user.useConfigOnly=true` so the agent cannot commit as the container's default user; CoiPond overlays the host git identity per session.
-- **Tool config** - `[tool]` (e.g. `name = "claude"`, `permission_mode`, model) is applied by coi as container-level env inherited by every exec, so the tool's model/permission settings come from the profile (requires coi with [#745](https://github.com/coipond/coi/pull/745); the System Status page flags an out-of-date binary).
+- **Tool config** - `[tool]` picks the tool (e.g. `name = "claude"`) and how coi launches it. For Claude, coi applies `[tool.claude]` `model` and `effort_level` as container-level env inherited by every exec. `permission_mode` is not env: coi applies it as a launch flag and keys in the container's `~/.claude/settings.json`.
 - **Timezone** - the host timezone is overlaid into the profile per session.
 
 ## CoiPond-Specific Logic
