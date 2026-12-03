@@ -22,10 +22,10 @@ You also need **PostgreSQL 18**. For development, `docker compose up -d` starts 
 ```shell
 bin/setup --skip-server                                                 # deps + DB
 bin/rails runner "Containers::Images::Build.call(image_type: :system)"  # build the base image
-bin/dev                                                                 # web + watchers + worker + terminal daemon
+bin/dev                                                                 # web + watchers + worker + node agent
 ```
 
-`bin/dev` runs the web server, the JS/CSS watchers, the Solid Queue worker, and the terminal broadcast daemon (see `Procfile.dev`).
+`bin/dev` runs the web server, the JS/CSS watchers, the Solid Queue worker, and the [per-node agent](../Operations/Multiple-Machines.md#per-node-processes) `bin/node_agent` (see `Procfile.dev`).
 
 Then open <http://localhost:3000>, create a workflow in the editor, and trigger it. Copy `.env.example` to `.env` and fill in the required values (`DATABASE_URL`, `RAILS_MASTER_KEY`, `ANTHROPIC_API_KEY`) first; the rest are optional. See [Configuration](../Configuration/index.md) for the full list of environment variables.
 
