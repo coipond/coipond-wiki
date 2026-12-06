@@ -50,6 +50,11 @@ Copy `.env.example` and edit. The essentials:
 <td>optional</td>
 <td>Path to the <code>coi</code> binary (defaults to <code>coi</code> on <code>PATH</code>).</td>
 </tr>
+<tr>
+<td><code>WEB_CONSOLE_ALLOWED_IPS</code></td>
+<td>optional</td>
+<td>Development only. Comma-separated extra networks (e.g. <code>192.168.1.0/24</code>) allowed to open the Rails web console, the in-browser debug console of the <code>web-console</code> gem. Localhost is always allowed; unset or empty, only localhost.</td>
+</tr>
 </tbody>
 </table>
 

@@ -20,3 +20,39 @@ These are the building blocks CoiPond composes: workflows and their nodes, the t
 </table>
 
 See also [Node Types](../Building-Workflows/Node-Types.md) for what each node does in depth, [Triggers](../Building-Workflows/Triggers.md) for how workflows start, and [Workflows](../Building-Workflows/Workflows.md) for the routing mechanics.
+
+## Slot Prompt
+
+When a workflow's `max_concurrent_executions` is above 1, each agent session gets the `session_slot` system prompt (name "Parallel Slot"). Its seeded text names no work tracker:
+
+```text
+PARALLEL EXECUTION: several agents run this workflow at once, each in its own
+container, so coordinate on shared external work and never collide.
+
+- You are agent $COIPOND_SLOT of $COIPOND_SLOT_COUNT (1-based). Use the slot
+  number wherever you need a per-agent identity (a branch suffix, a lock name,
+  a separate account or credential).
+- Claim work by assigning the next ready, unclaimed item to yourself atomically,
+  THEN start - so two agents can't grab the same one.
+- Never touch an item claimed by another agent (it's being worked in another lane).
+- Act under your own identity throughout so others can see who did what.
+```
+
+Seeding sets a prompt's text only when it creates the prompt and never overwrites an existing one, so the `session_slot` text on your install can differ from the text above. Check and edit it under `/system_prompts` to fit your tracker. For example, a customised prompt that gives each slot its own Redmine identity:
+
+```text
+PARALLEL EXECUTION: several agents run this workflow at once, each in its own
+container and with its own identity in the work tracker (e.g. Redmine), so you
+claim work by ownership and never collide.
+
+- You are agent $COIPOND_SLOT of $COIPOND_SLOT_COUNT (1-based). Your tracker
+  login is ai-<role>-$COIPOND_SLOT (e.g. ai-coder-$COIPOND_SLOT). Your container
+  holds exactly one Redmine key named AI_<ROLE>_<SLOT>_REDMINE_API_KEY (e.g.
+  AI_CODER_$COIPOND_SLOT_REDMINE_API_KEY) - self-discover it and assert whoami
+  matches your login. Use only your own key.
+- Claim work by assigning the next ready, unassigned item to yourself atomically,
+  THEN start - so two agents can't grab the same one.
+- Never touch an item assigned to another agent (it's being worked in another lane).
+- Act as your own user throughout (status, comments, commits/branches) so the
+  board shows who did what.
+```
