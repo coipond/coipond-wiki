@@ -1,6 +1,6 @@
 # Configuration
 
-CoiPond is configured through environment variables, a scoped env-var store that controls which secrets reach session containers, and a queue split that keeps container-free machines from picking up container work. This page covers all three.
+CoiPond is configured through environment variables, a scoped env-var store that controls which secrets reach session containers, a queue split that keeps container-free machines from picking up container work, and database connection timeouts. This page covers all four.
 
 ## Environment Variables
 
@@ -69,3 +69,43 @@ So a secret is only ever visible to a session if a profile explicitly opts its n
 ## Job Queues
 
 CoiPond separates jobs by whether they touch a container/Incus, so a control plane with no Incus can run a worker without ever being handed a job it cannot execute. `COIPOND_QUEUES` controls which queues a worker consumes; unset means "all queues" (correct for one machine). See [Running Across Multiple Machines](../Operations/Multiple-Machines.md) for the full queue model.
+
+## Database
+
+CoiPond sets connection timeouts in `config/database.yml`, in the `default` block, so every environment uses them. They make a dead database fail the query instead of blocking the thread on its socket. Wherever `DATABASE_URL` is set, a query parameter in it overrides the setting of the same name (for example `?connect_timeout=10`). This works for every setting below except `idle_in_transaction_session_timeout`.
+
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>connect_timeout</code></td>
+<td><code>5</code></td>
+<td>Connecting to an unreachable host fails after 5s.</td>
+</tr>
+<tr>
+<td><code>keepalives</code>, <code>keepalives_idle</code>, <code>keepalives_interval</code>, <code>keepalives_count</code></td>
+<td><code>1</code>, <code>30</code>, <code>10</code>, <code>3</code></td>
+<td>An idle or waiting socket is probed after 30s, 3 probes 10s apart, so a silent peer is detected in 60s.</td>
+</tr>
+<tr>
+<td><code>tcp_user_timeout</code></td>
+<td><code>60000</code> (ms)</td>
+<td>Keepalives do not fire while sent data is unacknowledged (a query sent to a dead host). This caps that case at 60s.</td>
+</tr>
+<tr>
+<td><code>idle_in_transaction_session_timeout</code> (under <code>variables</code>)</td>
+<td><code>5min</code></td>
+<td>The server ends a session left idle inside an open transaction and releases its row and advisory locks.</td>
+</tr>
+</tbody>
+</table>
+
+When the connection to the database is lost (host loss, failover, network partition), the query raises `ActiveRecord::ConnectionFailed` within about a minute. A Solid Queue job that hits the error is recorded as a failed execution. The worker process stays up, and the connection pool recovers when the database comes back.
+
+CoiPond sets no global `statement_timeout`.
