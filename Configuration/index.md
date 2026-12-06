@@ -72,7 +72,7 @@ CoiPond separates jobs by whether they touch a container/Incus, so a control pla
 
 ## Database
 
-CoiPond sets connection timeouts in `config/database.yml`, in the `default` block, so every environment uses them. They make a dead database fail the query instead of blocking the thread on its socket. Wherever `DATABASE_URL` is set, a query parameter in it overrides the setting of the same name (for example `?connect_timeout=10`). This works for every setting below except `idle_in_transaction_session_timeout`.
+CoiPond sets connection timeouts in `config/database.yml`, in the `default` block, so every environment uses them. Wherever `DATABASE_URL` is set, a query parameter in it overrides the setting of the same name (for example `?connect_timeout=10`). This works for every setting below except `idle_in_transaction_session_timeout`.
 
 <table>
 <thead>
@@ -91,7 +91,7 @@ CoiPond sets connection timeouts in `config/database.yml`, in the `default` bloc
 <tr>
 <td><code>keepalives</code>, <code>keepalives_idle</code>, <code>keepalives_interval</code>, <code>keepalives_count</code></td>
 <td><code>1</code>, <code>30</code>, <code>10</code>, <code>3</code></td>
-<td>An idle or waiting socket is probed after 30s, 3 probes 10s apart, so a silent peer is detected in 60s.</td>
+<td>An idle or waiting socket is probed after 30s, 3 probes 10s apart, so a database host that stops responding is detected in 60s.</td>
 </tr>
 <tr>
 <td><code>tcp_user_timeout</code></td>
