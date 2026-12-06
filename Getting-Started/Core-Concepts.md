@@ -38,7 +38,7 @@ container, so coordinate on shared external work and never collide.
 - Act under your own identity throughout so others can see who did what.
 ```
 
-Seeding sets a prompt's text only when it creates the prompt and never overwrites an existing one, so the `session_slot` text on your install can differ from the text above. Check and edit it under `/system_prompts` to fit your tracker. For example, a customised prompt that gives each slot its own Redmine identity:
+Seeding sets a prompt's text only when it creates the prompt and never overwrites an existing one, so the `session_slot` text on your install can differ from the text above. Check and edit it under <code>/system_prompts</code> to fit your tracker. For example, a customised prompt that gives each slot its own Redmine identity:
 
 ```text
 PARALLEL EXECUTION: several agents run this workflow at once, each in its own
