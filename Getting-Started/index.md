@@ -34,7 +34,7 @@ Then open <http://localhost:3000>, create a workflow in the editor, and trigger 
 1. **Create a workflow.** From the UI, create a new workflow and open the editor. Give it a name and, optionally, a **system prompt** (standing instructions every AI node inherits).
 2. **Add a trigger node.** Drop a **trigger** node - this is the entry point. For your first run, leave it as a manual trigger.
 3. **Add an AI node.** Drop an **ai** node and write its prompt, for example: *"In /workspace, add a CHANGELOG entry for the latest commit and stop."* Wire the trigger's success edge into it.
-4. **Pick a coi profile.** The node's coi profile decides isolation, including network access (its `[network]` block). For anything touching git/GitHub and the model API, use a profile with an **allowlist**; the seeded default is **open**, fine while experimenting.
+4. **Pick a coi profile.** The node's coi profile decides isolation, including network access (its `[network]` block). For anything touching git/GitHub and the model API, use a profile with an **allowlist**. The seeded default profile has no `[network]` block, so it gets its mode from the coi config: **restricted** unless your coi config sets another (see [Network Profiles](../Configuration/Network-Profiles.md#modes)).
 5. **Run it.** Hit **Run**. Watch the live terminal stream as the agent works. When it finishes, the workflow advances along the node's edges (or ends).
 6. **Iterate.** Add a **shell** node before the AI node to set things up (checkout, install), an **approval** node after it to gate merges, or a failure edge to a notification step.
 
