@@ -6,7 +6,7 @@ On a single machine none of this applies - the defaults make everything run in o
 
 ## The Model
 
-- **Control plane** - the web UI, the Solid Queue *dispatcher* (which enqueues recurring jobs), and the fleet views (<code>/admin/status</code>). It can run in a container without Incus.
+- **Control plane** - the web UI, the Solid Queue *dispatcher* (which enqueues recurring jobs), and the fleet views (<code>/admin/nodes</code>). It can run in a container without Incus.
 - **Worker node** - a machine with Incus + the `coi` CLI that actually launches and monitors session containers. You can have as many as you like.
 - **Shared Postgres** - the one piece every machine talks to. It is the coordination substrate: slot allocation (`pg_advisory_xact_lock`), the node registry, and job queues all live here. There is no node-to-node networking required for orchestration.
 
@@ -108,12 +108,12 @@ Incus images are **local to each machine's Incus daemon** - there is no shared i
 rake incus:build
 ```
 
-A node missing its image surfaces as an unhealthy `images_available` check on that node's card in <code>/admin/status</code> rather than launching broken sessions.
+A node missing its image surfaces as an unhealthy `images_available` check in that node's row on <code>/admin/nodes</code> rather than launching broken sessions.
 
 ## Operating the Fleet
 
-- **<code>/admin/status</code>** shows a **Fleet Nodes** card per node (Live / Stale / Draining + each node's reported checks).
-- **Drain** a node (button on its card) to stop the scheduler placing new executions on it while its in-flight work finishes - e.g. before maintenance.
+- **<code>/admin/nodes</code>** shows a row per node (marked Draining when draining) with its Live or Stale status and reported checks.
+- **Drain** a node (button on its own page, <code>/admin/nodes/&lt;node&gt;</code>) to stop the scheduler placing new executions on it while its in-flight work finishes - e.g. before maintenance.
 - A node that stops reporting for longer than the dead threshold has its stranded executions failed automatically (they can't be moved - their workspace is on the dead node's disk), freeing capacity.
 - **Terminal auth:** the node terminal endpoints (`terminal_sse`/`terminal_input`/`terminal_resize`) always require a valid, session-scoped, expiring capability token minted by the control plane - every node, local or remote, the same. The browser sends it and refreshes it automatically, so long-lived streams and input keep an unexpired token.
 

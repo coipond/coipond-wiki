@@ -10,4 +10,4 @@ Practical guidance for authoring workflows that finish cleanly, stay isolated, a
 - **Gate the irreversible.** Put an **approval** node before merges and deploys, and route **failure** edges somewhere that notifies you or cleans up rather than leaving a dangling run.
 - **Keep prompts idempotent.** Scheduled and webhook runs can fire repeatedly; write instructions that are safe to run again (check before creating a branch or PR, and so on).
 - **Build images on every node.** Incus images are local to each machine. A node missing `coi-default` (or a custom image) shows an unhealthy check instead of launching broken sessions.
-- **Watch `/admin/status` and `/admin/nodes`.** They surface an out-of-date `coi` binary, missing images, and stale or draining nodes before those turn into failed runs.
+- **Watch <code>/admin/nodes</code>.** It surfaces an out-of-date `coi` binary, missing images, and stale or draining nodes before those turn into failed runs.
