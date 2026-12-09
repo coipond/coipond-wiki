@@ -14,7 +14,7 @@ These are the building blocks CoiPond composes: workflows and their nodes, the t
 <tr><td><strong>Session</strong></td><td>For an <strong>ai</strong>, <strong>shell</strong> or <strong>interactive</strong> node, one run inside a container - the unit that streams a terminal and produces a result. An <strong>approval</strong> node's session waits for a click instead, and a <strong>workflow_call</strong> node's session can wait for the runs of the workflow it invokes to finish. An execution produces one session per node visit, so a node visited twice (via a loop) produces two sessions.</td></tr>
 <tr><td><strong>Slot (lane)</strong></td><td>A concurrency unit per workflow (1..10). Slots cap parallel executions; each lane is an isolated container.</td></tr>
 <tr><td><strong>coi profile</strong></td><td>The per-session TOML that tells <code>coi</code> how to build the container (image, mounts, network, git, tool config). Rendered fresh per session from the node's base profile plus session overlays.</td></tr>
-<tr><td><strong>Network policy</strong></td><td>The <code>[network]</code> section of a coi profile (open / restricted / allowlist), applied by coi when the container launches. Not a separate object - it lives in the coi profile.</td></tr>
+<tr><td><strong>Network policy</strong></td><td>The <code>[network]</code> section of a coi profile (open / restricted / allowlist / learn), applied by coi when the container launches. Not a separate object - it lives in the coi profile.</td></tr>
 <tr><td><strong>Node (machine) / registry</strong></td><td>A worker machine in the fleet. Each self-reports health, image completeness, and its reachable URL into a shared registry via a heartbeat.</td></tr>
 </tbody>
 </table>
