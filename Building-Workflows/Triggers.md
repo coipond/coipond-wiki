@@ -12,7 +12,7 @@ Set a schedule on a trigger node. The control-plane dispatcher enqueues due chec
 
 ## Webhook
 
-Every webhook trigger gets its own `webhook_token` on create, giving it a private, tokenized URL at `POST /api/webhooks/trigger/<trigger-token>`. POST any JSON and the payload is available to the run:
+Every webhook trigger gets its own `webhook_token` on create, giving it a private, tokenized URL at <code>POST /api/webhooks/trigger/&lt;trigger-token&gt;</code>. POST any JSON and the payload is available to the run:
 
 ```shell
 curl -X POST https://your-host/api/webhooks/trigger/<trigger-token> \
@@ -20,7 +20,7 @@ curl -X POST https://your-host/api/webhooks/trigger/<trigger-token> \
   -d '{"pull_request": {"number": 42, "head": {"ref": "feature-x"}}}'
 ```
 
-There is also a generic endpoint, `POST /api/webhooks/ingest`, for a single shared inbound stream. Point a GitHub (or any) webhook at the trigger URL; the delivered fields become part of the run's context. The payload lands in `TRIGGER.md` in the workspace, so a node's prompt can reference the delivered fields instead of hardcoding values.
+There is also a generic endpoint, <code>POST /api/webhooks/ingest</code>, for a single shared inbound stream. Point a GitHub (or any) webhook at the trigger URL; the delivered fields become part of the run's context. The payload lands in `TRIGGER.md` in the workspace, so a node's prompt can reference the delivered fields instead of hardcoding values.
 
 ## Chaining and Workflow Call
 

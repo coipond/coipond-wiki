@@ -27,7 +27,7 @@ A workflow can have several triggers. Each fires an `Execution`, which spawns a 
 `trigger_mode` is one of the following. See [Triggers](Triggers.md) for the full trigger reference.
 
 - **`scheduled`** - cron. `Triggers::CheckScheduled` picks up rows where `next_check_at <= now`.
-- **`webhook`** - every trigger gets a `webhook_token` on create, giving it a private URL at `POST /api/webhooks/trigger/:token`. There is also a generic receiver at `POST /api/webhooks/ingest`.
+- **`webhook`** - every trigger gets a `webhook_token` on create, giving it a private URL at <code>POST /api/webhooks/trigger/:token</code>. There is also a generic receiver at <code>POST /api/webhooks/ingest</code>.
 - **`manual`** - the button in the UI. Takes no parameters: `TriggerManually` sets `trigger_context` to `{triggered_by: "manual"}` and nothing else. If a run needs an input (which repo, which doc), either bake it into the node prompts, use a webhook trigger and read the payload from `TRIGGER.md`, or start with an `interactive` node and type it.
 
 Workflows also chain: `Workflow#trigger_workflow` links one to another, and a `workflow_call` node invokes another workflow directly (see [Fan-out and Fan-in](#fan-out-and-fan-in)).
@@ -206,7 +206,7 @@ That's the only structured channel between a parent and its children. Within a s
 
 ## Secrets and Containers
 
-Environment variables live in a single flat namespace (`/environment_variables`), one encrypted value per name. There is no per-workflow or per-node scoping.
+Environment variables live in a single flat namespace (<code>/environment_variables</code>), one encrypted value per name. There is no per-workflow or per-node scoping.
 
 A variable only reaches a session if that session's coi profile lists it in `forward_env`:
 
@@ -248,7 +248,7 @@ Both nodes share the workspace, so the push node acts on files the agent wrote, 
 
 Three doors, all writing the same rows.
 
-**1. The visual editor** at `/workflows/workflows/:id/nodes/editor`. Node canvas positions (`position_x`, `position_y`) and the workflow's viewport x/y/zoom are persisted, so layout survives.
+**1. The visual editor** at <code>/workflows/workflows/:id/nodes/editor</code>. Node canvas positions (`position_x`, `position_y`) and the workflow's viewport x/y/zoom are persisted, so layout survives.
 
 **2. A definition document.** `Workflows::DefinitionSerializer` and `DefinitionParser` round-trip CNCF Serverless Workflow v1.0. Import is two-pass: nodes are created first, then name references like `on_success: "Analyze Code"` resolve to IDs. Each node type maps to a CNCF state:
 
