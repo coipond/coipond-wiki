@@ -206,7 +206,7 @@ That's the only structured channel between a parent and its children. Within a s
 
 ## Secrets and Containers
 
-Environment variables live in a single flat namespace (`/environment_variables`), one encrypted value per name. There is no per-workflow or per-node scoping.
+Environment variables live in a single flat namespace (<code>/environment_variables</code>), one encrypted value per name. There is no per-workflow or per-node scoping.
 
 A variable only reaches a session if that session's coi profile lists it in `forward_env`:
 
@@ -248,7 +248,7 @@ Both nodes share the workspace, so the push node acts on files the agent wrote, 
 
 Three doors, all writing the same rows.
 
-**1. The visual editor** at `/workflows/workflows/:id/nodes/editor`. Node canvas positions (`position_x`, `position_y`) and the workflow's viewport x/y/zoom are persisted, so layout survives.
+**1. The visual editor** at <code>/workflows/workflows/:id/nodes/editor</code>. Node canvas positions (`position_x`, `position_y`) and the workflow's viewport x/y/zoom are persisted, so layout survives.
 
 **2. A definition document.** `Workflows::DefinitionSerializer` and `DefinitionParser` round-trip CNCF Serverless Workflow v1.0. Import is two-pass: nodes are created first, then name references like `on_success: "Analyze Code"` resolve to IDs. Each node type maps to a CNCF state:
 
