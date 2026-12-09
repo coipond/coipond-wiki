@@ -27,7 +27,7 @@ A workflow can have several triggers. Each fires an `Execution`, which spawns a 
 `trigger_mode` is one of the following. See [Triggers](Triggers.md) for the full trigger reference.
 
 - **`scheduled`** - cron. `Triggers::CheckScheduled` picks up rows where `next_check_at <= now`.
-- **`webhook`** - every trigger gets a `webhook_token` on create, giving it a private URL at `POST /api/webhooks/trigger/:token`. There is also a generic receiver at `POST /api/webhooks/ingest`.
+- **`webhook`** - every trigger gets a `webhook_token` on create, giving it a private URL at <code>POST /api/webhooks/trigger/:token</code>. There is also a generic receiver at <code>POST /api/webhooks/ingest</code>.
 - **`manual`** - the button in the UI. Takes no parameters: `TriggerManually` sets `trigger_context` to `{triggered_by: "manual"}` and nothing else. If a run needs an input (which repo, which doc), either bake it into the node prompts, use a webhook trigger and read the payload from `TRIGGER.md`, or start with an `interactive` node and type it.
 
 Workflows also chain: `Workflow#trigger_workflow` links one to another, and a `workflow_call` node invokes another workflow directly (see [Fan-out and Fan-in](#fan-out-and-fan-in)).
