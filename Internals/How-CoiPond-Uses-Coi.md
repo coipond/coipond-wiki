@@ -13,7 +13,7 @@ CoiPond drives coi entirely through the CLI (wrapped in `Containers::Commands`, 
 The primary path is profile-driven:
 
 1. CoiPond renders a per-session coi profile from the node's base profile plus session overlays (`Containers::CoiProfileRenderer` builds the TOML; `Containers::CoiProfileGenerator` writes it to `~/.coi/profiles/<name>/config.toml`).
-2. It starts the container with `coi shell --profile <name>`. coi reads the profile and applies the image, workspace/storage mounts, network policy, security, git identity, timezone, and tool config in one go. CoiPond parses the container name from the `Container: <name>` line that every `coi shell` prints on stderr.
+2. It starts the container with `coi shell --profile <name>`. coi reads the profile and applies the image, workspace/storage mounts, network policy, security, git identity, timezone, and tool config in one go. When the session starts, coi prints the allocated container name on stderr (`Container: <name>`).
 3. It launches the agent with `coi container exec` inside a host-side `tmux` pane. For coi-native tools (Claude), CoiPond asks `coi tool spec` for the exact launch argv plus tool env, so coi stays the source of truth for the model and permission settings.
 
 Supporting commands: `coi file push` (session data / config files), `coi image ...` (custom image build/publish), and `coi top --json` (resource sampling for the per-node Top views). `Containers::Commands` also retains lower-level `container launch/stop/delete/exec/configure/mount` wrappers used by image builds and maintenance paths.
