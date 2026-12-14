@@ -1,6 +1,6 @@
 # Configuration
 
-CoiPond is configured through environment variables, a scoped env-var store that controls which secrets reach session containers, a queue split that keeps container-free machines from picking up container work, and database connection timeouts. This page covers all four.
+CoiPond is configured through environment variables, a scoped env-var store that controls which secrets reach session containers, a queue split that keeps container-free machines from picking up container work, and database connection timeouts. This page covers all four, plus the node agent's worker watchdog.
 
 ## Environment Variables
 
@@ -51,6 +51,11 @@ Copy `.env.example` and edit. The essentials:
 <td>Path to the <code>coi</code> binary (defaults to <code>coi</code> on <code>PATH</code>).</td>
 </tr>
 <tr>
+<td><code>COIPOND_WORKER_STALL_MINUTES</code></td>
+<td>optional</td>
+<td>Sets <code>worker_stall_minutes</code> in <code>config/coi.yml</code> (default <code>30</code>), the stall window of the node agent's worker watchdog, in minutes. See Worker Watchdog below.</td>
+</tr>
+<tr>
 <td><code>WEB_CONSOLE_ALLOWED_IPS</code></td>
 <td>optional</td>
 <td>Development only. Comma-separated extra networks (e.g. <code>192.168.1.0/24</code>) allowed to open the Rails web console, the in-browser debug console of the <code>web-console</code> gem. Localhost is always allowed; unset or empty, only localhost.</td>
@@ -74,6 +79,22 @@ So a secret is only ever visible to a session if a profile explicitly opts its n
 ## Job Queues
 
 CoiPond separates jobs by whether they touch a container/Incus, so a control plane with no Incus can run a worker without ever being handed a job it cannot execute. `COIPOND_QUEUES` controls which queues a worker consumes; unset means "all queues" (correct for one machine). See [Running Across Multiple Machines](../Operations/Multiple-Machines.md) for the full queue model.
+
+## Worker Watchdog
+
+Solid Queue's supervisor replaces a worker process that exits, but not one whose threads hang: the hung worker stays registered and its claimed jobs stay "running". On a single machine, the node agent (`bin/node_agent`) checks for this once every 60 seconds.
+
+Each Solid Queue worker is judged on its own queues. A machine runs more than one worker, for example, when `COIPOND_QUEUES` lists `sessions:unplaced`, which gets a worker of its own (see [The Queue String](../Operations/Multiple-Machines.md#the-queue-string)). A worker counts as stalled when the database is reachable and jobs in its queues have waited `worker_stall_minutes` (default 30, set with `COIPOND_WORKER_STALL_MINUTES`) while it started no job and no job in those queues finished or failed. Then the watchdog takes these steps:
+
+1. It releases the worker's claimed jobs back to ready, so the replacement worker runs them again.
+2. It kills the worker with SIGKILL. The Solid Queue supervisor starts a replacement.
+3. It records a `WorkerStall` error on the <code>/admin/errors</code> page (one record per host).
+
+It does not judge jobs in paused queues, workers on other hosts, or workers registered less than `worker_stall_minutes` ago, so a replacement gets a full window.
+
+The watchdog also kills a worker process that is frozen completely (its heartbeat stops too), once the process has run and jobs in its queues have waited at least `worker_stall_minutes` and no healthy worker serves those queues. Solid Queue may already have failed that process's claimed jobs. The watchdog releases any jobs the process still holds.
+
+`bin/dev` and the `coipond-agent.service` systemd user service (installed by `bin/install-services`) run the agent. A machine started from `Procfile.controlplane` runs no agent, so it has no watchdog.
 
 ## Database
 

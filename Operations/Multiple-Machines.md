@@ -52,7 +52,7 @@ Each node consumes **its own** `sessions:<node>` (never another node's), plus th
 
 Run these on **each worker node** (see `Procfile.dev` for the dev equivalents):
 
-- `agent` - `bin/node_agent`: the per-node agent, one process that runs the node-owned daemons, among them session lifecycle monitoring (markers + panes), health reporting (heartbeat) and image reconciliation. (You can still run monitoring and health reporting separately as `bin/session_monitor` + `bin/node_heartbeat` if you prefer.)
+- `agent` - `bin/node_agent`: the per-node agent, one process that runs the node-owned daemons: session lifecycle monitoring (markers + panes), health reporting (heartbeat), image reconciliation and the worker watchdog ([Worker Watchdog](../Configuration/index.md#worker-watchdog) describes it on a single machine). (You can still run monitoring and health reporting separately as `bin/session_monitor` + `bin/node_heartbeat`, but then the node has no image reconciliation and no worker watchdog.)
 - `worker` - `bundle exec rake solid_queue:start` (honors `COIPOND_QUEUES`). Kept separate: Solid Queue's supervisor is fork-based and meant to run standalone.
 - `web` - a Falcon instance, because the browser streams a session's terminal directly from the node that owns its container (token-authed, cross-origin). The control-plane UI links to the owning node's terminal endpoints.
 

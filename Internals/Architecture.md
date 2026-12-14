@@ -15,6 +15,6 @@ CoiPond favors small, single-purpose objects over fat models and service classes
 - `app/concepts/workflows/` - workflows, nodes, triggers, executions, sessions, and the session lifecycle (monitoring, markers, logging, the CNCF definition serializer/parser).
 - `app/concepts/containers/` - the coi integration: `Commands` (the CLI wrapper), profile rendering, container setup/teardown, and the session launch pipeline (prepare, launch tmux, resource sampling).
 - `app/concepts/agents/` - the agent adapter layer (`ClaudeCode`, `Aider`) behind a `Registry`.
-- `app/concepts/coi_pond/` - the node fabric: the node identity/registry, the per-node agent and its daemons (monitoring, heartbeat, image reconciliation), and the node-to-node capability tokens.
+- `app/concepts/coi_pond/` - the node fabric: the node identity/registry, the per-node agent and its daemons (monitoring, heartbeat, image reconciliation, worker watchdog), and the node-to-node capability tokens.
 
 Operations follow a small step-based pattern (`ApplicationOperation`) or a stateless `Callable` interface, and value objects are plain keyword-initialized `Struct`s.
