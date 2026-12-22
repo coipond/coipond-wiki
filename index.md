@@ -7,7 +7,7 @@ CoiPond is self-hosted infrastructure for orchestrating autonomous AI coding ses
 - [Why CoiPond](Getting-Started/Why-CoiPond.md) - the value proposition, use cases, and features
 - [Getting Started](Getting-Started/index.md) - prerequisites, quick start, and your first workflow
 - [How It Works](Getting-Started/How-It-Works.md) - the control-plane / worker model and a session's life
-- [Core Concepts](Getting-Started/Core-Concepts.md) - the vocabulary: workflows, nodes, triggers, executions, sessions, slots, profiles
+- [Core Concepts](Getting-Started/Core-Concepts.md) - the vocabulary: workflows, nodes, triggers, executions, sessions, parallel runs, profiles
 
 ## Building Workflows
 

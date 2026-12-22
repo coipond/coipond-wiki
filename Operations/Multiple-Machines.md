@@ -8,7 +8,7 @@ On a single machine none of this applies - the defaults make everything run in o
 
 - **Control plane** - the web UI, the Solid Queue *dispatcher* (which enqueues recurring jobs), and the fleet views (<code>/admin/nodes</code>). It can run in a container without Incus.
 - **Worker node** - a machine with Incus + the `coi` CLI that actually launches and monitors session containers. You can have as many as you like.
-- **Shared Postgres** - the one piece every machine talks to. It is the coordination substrate: slot allocation (`pg_advisory_xact_lock`), the node registry, and job queues all live here. There is no node-to-node networking required for orchestration.
+- **Shared Postgres** - the one piece every machine talks to. It is the coordination substrate: run placement (`pg_advisory_xact_lock`), the node registry, and job queues all live here. There is no node-to-node networking required for orchestration.
 
 An execution is **pinned to the node that first ran it**, because its workspace lives on that node's disk. All of a session's lifecycle jobs (spawn, timeout, wake) route back to the owning node.
 
