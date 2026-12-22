@@ -183,7 +183,7 @@ Executions aggregate their sessions: any session reporting `failure` or ending `
 Every session gets a host directory bind-mounted to `/workspace` in its container. Resolution order is in `Sessions::Spawn#setup_workspace`:
 
 1. A session with a pre-set `workspace_path` reuses it. This is how the graph stays coherent: `Advance` passes `workspace_path` and `branch_name` to the session it spawns, so every node in a run shares one directory.
-2. Otherwise `Workspaces::Manager` mints a fresh per-session UUID dir.
+2. Otherwise `Workspaces::Manager` creates a fresh dir for the run (`exec-<execution id>`).
 
 The directory is deleted when the run ends unless **Retain workspace** is on. A node on a persistent coi profile follows the same rules: it keeps its container, not its `/workspace`. The container is the run's own and goes when the run ends, unless the workflow keeps its runs on one machine (see [Tips and Best Practices](Tips-and-Best-Practices.md)).
 

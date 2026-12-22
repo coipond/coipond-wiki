@@ -29,4 +29,4 @@ Two workflow settings control how executions share the fleet:
 - **Parallel runs** (`max_concurrent_executions`) - how many executions of the workflow run at once. The rest wait in the queue.
 - **Concurrency key** - a template such as `{{issue_id}}`, filled from the trigger payload when an execution starts. An execution waits while an earlier unfinished one of the same workflow has the same key, and executions with other keys go ahead. Use it so two agents never work on the same item at once. Blank means no key.
 
-CoiPond places each execution on any node with room. Executions are not numbered, so to give an agent an identity or an item to work on, pass it in the trigger payload.
+CoiPond places each execution on any node with room, unless the workflow keeps its runs on one machine. Executions are not numbered, so to give an agent an identity or an item to work on, pass it in the trigger payload.
