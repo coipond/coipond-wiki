@@ -182,9 +182,10 @@ Executions aggregate their sessions: any session reporting `failure` or ending `
 
 Every session gets a host directory bind-mounted to `/workspace` in its container. Resolution order is in `Sessions::Spawn#setup_workspace`:
 
-1. A node on a persistent coi profile gets a stable per-node dir (`persist-node-<id>`), so coi's slot allocator maps it to the same container every time.
-2. A session with a pre-set `workspace_path` reuses it. This is how the graph stays coherent: `Advance` passes `workspace_path` and `branch_name` to the session it spawns, so every node in a run shares one directory.
-3. Otherwise `Workspaces::Manager` mints a fresh per-session UUID dir.
+1. A session with a pre-set `workspace_path` reuses it. This is how the graph stays coherent: `Advance` passes `workspace_path` and `branch_name` to the session it spawns, so every node in a run shares one directory.
+2. Otherwise `Workspaces::Manager` mints a fresh per-session UUID dir.
+
+The directory is deleted when the run ends unless **Retain workspace** is on. A node on a persistent coi profile follows the same rules: it keeps its container, not its `/workspace`. The container is the run's own and goes when the run ends, unless the workflow keeps its runs on one machine (see [Tips and Best Practices](Tips-and-Best-Practices.md)).
 
 **The workspace starts empty.** Nothing clones a repo for you. There is no `git_clone_url` anywhere in the schema. If a workflow operates on a repo, an early node has to clone it, either a `shell` node running `git clone` or the first `ai` node doing it as part of its task. `Workspaces::Manager#main_repo_path` finds the first git repo inside the workspace, so the convention is to clone into a subdirectory.
 

@@ -35,7 +35,7 @@ The `Containers::Setup` pipeline runs these steps:
 7. install_agent_config        (CoiPond: agent-specific config files into the container)
 ```
 
-The session is then prepared (env vars, prompt, context files), the agent is launched in tmux via `coi container exec` (argv from `coi tool spec` for coi-native tools), monitored (log tailing plus marker-based blocking/completion detection), and finally torn down: non-persistent containers are stopped and deleted; persistent-node containers are stopped and kept so the next run resumes.
+The session is then prepared (env vars, prompt, context files), the agent is launched in tmux via `coi container exec` (argv from `coi tool spec` for coi-native tools), monitored (log tailing plus marker-based blocking/completion detection), and finally torn down: non-persistent containers are stopped and deleted; persistent-node containers are stopped, kept for the run's later steps, and deleted when the run ends, unless the workflow keeps its runs on one machine: then the next run resumes in them.
 
 ## The Coi Profile
 

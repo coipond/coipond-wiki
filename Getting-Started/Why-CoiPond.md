@@ -19,7 +19,7 @@ Everything runs on your own hardware. There is no SaaS control plane and no data
 
 A few concrete things people build with CoiPond, and how they map to workflow nodes:
 
-- **Nightly dependency updates.** A cron trigger fires an **ai** node ("update dependencies, run the test suite, open a PR if green"). Give its node a coi profile with an allowlist `[network]` (GitHub + your package registry + the model API), and mark the profile persistent so the workspace stays warm. Route failure to a second node that files an issue.
+- **Nightly dependency updates.** A cron trigger fires an **ai** node ("update dependencies, run the test suite, open a PR if green"). Give its node a coi profile with an allowlist `[network]` (GitHub + your package registry + the model API), and mark the profile persistent and turn on **Keep runs on one machine** so the container stays warm. Route failure to a second node that files an issue.
 - **PR review bot.** A GitHub webhook (`pull_request.opened`) hits a trigger node; an **ai** node reviews the diff and posts comments. Because the payload is available to the run, the prompt can reference the PR number and branch.
 - **Issue triage.** A webhook on `issues.labeled` runs an **ai** node that reproduces, diagnoses, and either proposes a fix branch or asks a clarifying question - which surfaces in the UI as a **blocked** session for a human to answer.
 - **Scheduled refactor / cleanup passes.** A cron **ai** node walks a codebase applying a standing instruction (dead-code removal, comment hygiene, test backfill), gated by an **approval** node before anything merges.
@@ -31,7 +31,7 @@ A few concrete things people build with CoiPond, and how they map to workflow no
 - **Trigger-based automation** - cron schedules, webhooks (generic JSON + per-trigger token URLs), workflow chaining, and manual triggers.
 - **Multi-step workflows** - pipelines of node types (AI task, shell, interactive, approval, sleep, sub-workflow call) with success/failure routing between steps.
 - **Visual workflow editor** - a React canvas for wiring nodes together; workflows are stored as portable [CNCF Serverless Workflow](https://open-workflow-specification.org/) v1.0 documents.
-- **Parallel execution** - up to 10 executions per workflow at once, each in its own isolated container "lane" (slot); triggers over the limit queue until a slot frees.
+- **Parallel execution** - up to 10 executions per workflow at once, each in its own isolated containers; triggers over the limit queue until a run ends.
 - **Autonomous *and* interactive sessions** - run an agent headless on a prompt, or drop into a live terminal and drive it yourself.
 - **Isolated by default** - every session runs in its own Incus container via [coi](https://github.com/coipond/coi); what gets mounted and how the network is locked down is decided per session by a **coi profile**.
 - **Human-in-the-loop** - approval gates and blocked-session handling when an agent asks a question mid-run.
