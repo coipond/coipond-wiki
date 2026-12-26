@@ -61,7 +61,7 @@ permission_mode = "bypass"
 code_user = "code"
 ```
 
-Add a `[network]` block to lock down egress - see [Network Profiles](../Configuration/Network-Profiles.md#modes); a profile that sets no `mode` takes it from its parent profile or the coi config.
+Add a `[network]` block to lock down egress - see [Network Profiles](../Configuration/Network-Profiles.md#modes); a profile that sets no `mode` takes it from the profile it inherits from or the coi config.
 
 ## Commands Used
 

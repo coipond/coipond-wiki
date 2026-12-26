@@ -8,7 +8,7 @@ Each workflow node sets its own `coi_profile`, so a credentialed step and a sand
 
 ## What a Profile Controls
 
-A selection of the profile sections you set. For `forward_env` (which stored variables reach a session), see [Configuration](index.md).
+The table below shows some of the sections a profile can have. `forward_env`, which decides which stored variables reach a session, is another profile key; see [Configuration](index.md).
 
 <table>
 <thead>
@@ -24,11 +24,11 @@ A selection of the profile sections you set. For `forward_env` (which stored var
 </tr>
 <tr>
 <td><code>[limits.*]</code></td>
-<td>CPU, memory, disk, and run-time limits: <code>[limits.cpu]</code>, <code>[limits.memory]</code>, <code>[limits.disk]</code>, <code>[limits.runtime]</code>. See coi <a href="https://github.com/coipond/coi/wiki/Resource-and-Time-Limits">Resource and Time Limits</a>.</td>
+<td>CPU, memory, disk, and run-time limits: <code>[limits.cpu]</code>, <code>[limits.memory]</code>, <code>[limits.disk]</code>, and <code>[limits.runtime]</code> (which also caps the process count). See coi <a href="https://github.com/coipond/coi/wiki/Resource-and-Time-Limits">Resource and Time Limits</a>.</td>
 </tr>
 <tr>
 <td><code>[network]</code></td>
-<td>Egress policy. See <a href="Network-Profiles.md#modes">Network Profiles</a> for the modes; a profile that sets no <code>mode</code> takes it from its parent profile or the coi config.</td>
+<td>Egress policy. See <a href="Network-Profiles.md#modes">Network Profiles</a> for the modes; a profile that sets no <code>mode</code> takes it from the profile it inherits from (<code>inherits</code>) or the coi config.</td>
 </tr>
 <tr>
 <td><code>[security]</code></td>
@@ -40,12 +40,12 @@ A selection of the profile sections you set. For `forward_env` (which stored var
 </tr>
 <tr>
 <td><code>[tool]</code></td>
-<td>Which tool to run (<code>name</code>) and how (<code>permission_mode</code>: <code>bypass</code> skips the tool's permission prompts, <code>interactive</code> makes it ask before running commands; not every tool honors it, see coi <a href="https://github.com/coipond/coi/wiki/Supported-Tools#permission-mode">Supported Tools</a>). For Claude, <code>[tool.claude]</code> sets <code>model</code> and <code>effort_level</code>; a set <code>effort_level</code> fixes the level so the session cannot change it. A value the profile leaves unset comes from its parent profile or the coi config. With none of them set, <code>permission_mode</code> is <code>bypass</code> and Claude uses its own <code>model</code> and <code>effort_level</code>.</td>
+<td>Which tool to run (<code>name</code>) and how (<code>permission_mode</code>: <code>bypass</code> skips the tool's permission prompts, <code>interactive</code> makes it ask before running commands; not every tool honors it, see coi <a href="https://github.com/coipond/coi/wiki/Supported-Tools#permission-mode">Supported Tools</a>). For Claude, <code>[tool.claude]</code> sets <code>model</code> and <code>effort_level</code>; a set <code>effort_level</code> fixes the level so the session cannot change it. A value the profile leaves unset comes from the profile it inherits from or the coi config. A key set in none of these places gets its default: <code>permission_mode</code> is <code>bypass</code>, and Claude uses its own <code>model</code> and <code>effort_level</code>.</td>
 </tr>
 </tbody>
 </table>
 
-coi rejects a profile with a key or value its schema does not know, and CoiPond checks each profile against a fixed coi schema (see the version note in [Getting Started](../Getting-Started/index.md#prerequisites)). The coi [Profiles](https://github.com/coipond/coi/wiki/Profiles) page can list a field that fixed schema rejects. `coi validate profile <path>` checks against the schema built into the installed coi, which can be newer than CoiPond's, so a pass does not prove CoiPond accepts the profile.
+coi rejects a profile with a key or value its schema does not know, and CoiPond checks each profile against a fixed coi schema (see the version note in [Getting Started](../Getting-Started/index.md#prerequisites)). The coi [Profiles](https://github.com/coipond/coi/wiki/Profiles) page can list a field that CoiPond's fixed schema rejects. `coi validate profile <path>` checks against the schema built into the installed coi, which can be newer than CoiPond's, so a pass does not prove CoiPond accepts the profile.
 
 ## What CoiPond Adds Per Session
 
