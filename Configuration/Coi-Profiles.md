@@ -28,7 +28,7 @@ The sections a CoiPond operator sets most often:
 </tr>
 <tr>
 <td><code>[network]</code></td>
-<td>Egress policy. See <a href="Network-Profiles.md">Network Profiles</a> for the modes. A profile with no <code>[network]</code> block takes its mode from the profile it inherits from, if that one sets it, otherwise from the coi config; coi's built-in default is <code>restricted</code>.</td>
+<td>Egress policy. See <a href="Network-Profiles.md">Network Profiles</a> for the modes. A profile whose <code>[network]</code> block sets no <code>mode</code> (including no <code>[network]</code> block) takes its mode from the profile it inherits from, if that one sets it, otherwise from the coi config; coi's built-in default is <code>restricted</code>.</td>
 </tr>
 <tr>
 <td><code>[security]</code></td>
