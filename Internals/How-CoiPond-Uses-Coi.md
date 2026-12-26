@@ -6,7 +6,7 @@ CoiPond runs every session inside a coi container and drives coi entirely throug
 
 CoiPond uses coi v0.16+ as its container runtime layer. coi provides isolated Incus containers with built-in network isolation, SSH agent forwarding, resource limits, security hardening, and AI tool configuration.
 
-CoiPond drives coi entirely through the CLI (wrapped in `Containers::Commands`, `app/concepts/containers/commands.rb`) - it never talks to `incus` directly. A session's container is described by a per-session coi profile (TOML) and launched with `coi shell --profile`; coi applies the image, mounts, network policy, security hardening, git identity, timezone, and tool config from that profile in one step.
+CoiPond drives coi entirely through the CLI (wrapped in `Containers::Commands`, `app/concepts/containers/commands.rb`) - it never talks to `incus` directly. A session's container is described by a per-session coi profile (TOML) and launched with `coi shell --profile`; coi applies the image, mounts, network policy, security hardening, git identity, timezone, and tool config in one step.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ permission_mode = "bypass"
 code_user = "code"
 ```
 
-Add a `[network]` block to lock down egress - see [Network Profiles](../Configuration/Network-Profiles.md).
+Add a `[network]` block to lock down egress - see [Network Profiles](../Configuration/Network-Profiles.md#modes); a profile that sets no `mode` takes it from the profile it inherits from or the coi config.
 
 ## Commands Used
 
@@ -113,7 +113,7 @@ coi top --json [--procs]
 
 All of these are configured through the profile TOML (applied at `coi shell` launch), not separate post-boot flags:
 
-- **Network isolation** - nftables enforcement from the profile's `[network]` section. Modes: `open` (blocks cloud metadata endpoints, `169.254.0.0/16`; without nftables the launch fails and coi deletes or stops the container, unless `block_metadata_endpoint = false`), `restricted` (also blocks private networks: RFC1918 and `100.64.0.0/10`), `allowlist` (only `allowed_domains` and `[[network.hosts]]` entries), `learn` (filters like `open` and suggests an `allowed_domains` list for `allowlist`; needs coi v0.19.0 or newer). See [Network Profiles](../Configuration/Network-Profiles.md) for the settings that change these blocks.
+- **Network isolation** - nftables enforcement from the `[network]` section. Modes: `open` (blocks cloud metadata endpoints, `169.254.0.0/16`; without nftables the launch fails and coi deletes or stops the container, unless `block_metadata_endpoint = false`), `restricted` (also blocks private networks: RFC1918 and `100.64.0.0/10`), `allowlist` (only `allowed_domains` and `[[network.hosts]]` entries), `learn` (filters like `open` and suggests an `allowed_domains` list for `allowlist`; needs coi v0.19.0 or newer). See [Network Profiles](../Configuration/Network-Profiles.md#modes) for the settings that change these blocks.
 - **SSH agent forwarding** - coi forwards the host `SSH_AUTH_SOCK` into the container as a proxy device; CoiPond falls back to a DB-stored key only when no host agent is available.
 - **Resource limits** - CPU / memory / disk I/O / max-processes / tmpfs, from the profile's `[limits.*]`.
 - **Security hardening** - coi read-only-mounts host-auto-executing sinks (`.claude/settings.json`, `.git/config`, `.husky`) so a contained agent cannot plant a payload the host later runs; the profile's `[security]` can add more protected paths.
