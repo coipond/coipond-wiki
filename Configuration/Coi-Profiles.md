@@ -28,7 +28,7 @@ The table below shows some of the sections a profile can have. `forward_env`, wh
 </tr>
 <tr>
 <td><code>[network]</code></td>
-<td>Egress policy. See <a href="Network-Profiles.md#modes">Network Profiles</a> for the modes; a profile that sets no <code>mode</code> takes it from the profile it inherits from (<code>inherits</code>) or the coi config.</td>
+<td>Egress policy. See Network Profiles for the modes; a profile that sets no <code>mode</code> takes it from the profile it inherits from (<code>inherits</code>) or the coi config.</td>
 </tr>
 <tr>
 <td><code>[security]</code></td>
