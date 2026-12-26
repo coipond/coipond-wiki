@@ -161,6 +161,7 @@ ENV["COI_BINARY_PATH"]  (default: "coi" on PATH)
 - **coi v0.16+** (see the version note in [Getting Started](../Getting-Started/index.md)).
 - **Incus** 6.1 or newer, installed and configured (see the coi [Linux Setup Guide](https://github.com/coipond/coi/wiki/Linux-Setup-Guide)).
 - **nftables** (`nft` plus passwordless sudo for it), for network isolation (see the coi [nftables Setup](https://github.com/coipond/coi/wiki/nftables-Setup)).
+- **tmux**, for the host-side panes that wrap each session's agent.
 - **SSH agent** on the host (optional, for SSH agent forwarding).
 
 ## Version History

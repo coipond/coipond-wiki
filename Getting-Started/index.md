@@ -4,11 +4,11 @@ This page takes you from an empty machine to your first running workflow: what t
 
 ## Prerequisites
 
-CoiPond shells out to the **`coi`** binary for every container operation (it never talks to `incus` directly). A single-machine setup installs all of this on one host. A separate control plane launches no session containers, so it needs no Incus, nftables, or tmux of its own, and coi only if you run it as a coi container (see [Deployment](../Operations/Deployment.md)).
+CoiPond shells out to the **`coi`** binary for every container operation (it never talks to `incus` directly). A single-machine setup installs all of this on one host. A separate control plane launches no session containers: run on a bare host or in Docker, it needs none of Incus, coi, nftables, or tmux; run as a coi container, its host needs coi, Incus and nftables, with no Incus inside the container (see [Deployment](../Operations/Deployment.md)).
 
 You need:
 
-- **Incus 6.1 or newer**, on the machines that run sessions. Ubuntu's current LTS releases ship 6.0.x, which is too old.
+- **Incus 6.1 or newer**, on the machines that run sessions. Ubuntu 24.04 and 26.04 ship 6.0.x, which is too old.
 - **coi**, on the machines that run sessions, at least the minimum version in the warning below. CoiPond runs `coi` from `PATH`; override with `COI_BINARY_PATH`.
 - **nftables, with passwordless sudo for `nft`**, on the machines that run sessions (see the coi [nftables Setup](https://github.com/coipond/coi/wiki/nftables-Setup)). coi enforces network isolation with nftables, and its default mode is `restricted`, so a default setup needs it. Without nftables a launch fails, except in `open` and `learn` mode with `block_metadata_endpoint = false`. The sudo rule covers `nft` only, not general passwordless sudo. coi's install script asks before installing a missing nftables and before adding the sudo rule, unless the run is unattended (see below).
 - **tmux**, on the machines that run sessions. CoiPond runs each agent in a host-side `tmux` pane.
