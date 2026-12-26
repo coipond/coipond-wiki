@@ -2,7 +2,7 @@
 
 CoiPond is built to run as a control plane plus one or more worker nodes, all sharing one PostgreSQL database. This page covers the fleet model, per-node configuration, the process layout, running the control plane in a coi container, and operating the fleet.
 
-On a single machine none of this applies - the defaults make everything run in one place. This page is only needed when you add a second machine.
+On a single machine the defaults make everything run in one place, so none of this applies. This page is for when you add a second machine - or to rehearse the fleet setup on one box ([Trying It on One Machine (Fleet Mode)](#trying-it-on-one-machine-fleet-mode)).
 
 ## The Model
 
@@ -87,7 +87,7 @@ coi shell --profile control-plane --debug     # --debug opens bash instead of th
 foreman start -f Procfile.controlplane
 ```
 
-coi mounts the current checkout at `/workspace`, unless it is a linked git worktree or the profile sets `[paths] preserve_workspace_path = true` - then it mounts the checkout at its host path instead. coi reads the copy under `~/.coi/profiles/`, not the checked-in file - after a change to `deploy/control-plane.toml`, copy it again.
+coi mounts the current checkout at `/workspace`; with a linked git worktree, or `preserve_workspace_path = true` in the coi config or a profile, coi can mount it at its host path instead (see coi [Can I Preserve the Workspace Path Inside the Container?](https://github.com/coipond/coi/wiki/FAQ-Setup-and-Operation#can-i-preserve-the-workspace-path-inside-the-container)). coi reads the copy under `~/.coi/profiles/`, not the checked-in file - after a change to `deploy/control-plane.toml`, copy it again.
 
 Persistence comes entirely from the persistent profile + `/workspace` storage.
 
