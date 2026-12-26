@@ -13,7 +13,7 @@ CoiPond shells out to the **`coi`** binary for every container operation (it nev
 - **PostgreSQL 18**. For development, `docker compose up -d` starts one (database only; the app itself runs via `bin/dev`).
 - **Ruby 4.0**.
 - **Yarn**, for the front-end build.
-- **SSH agent** on the host (optional, for SSH agent forwarding). Without one, CoiPond falls back to `SSH_PRIVATE_KEY` or `~/.ssh/id_coipond`, if you have either (see [Configuration](../Configuration/index.md)).
+- **SSH agent** on the host (optional, for SSH agent forwarding). Without one, CoiPond uses `SSH_PRIVATE_KEY` or `~/.ssh/id_coipond`, if you have either (see [Configuration](../Configuration/index.md)).
 
 A separate control plane launches no session containers, so it needs none of Incus, coi, nftables, or tmux; running it as a coi container is the exception: its host needs coi, Incus and nftables (see [Deployment](../Operations/Deployment.md)).
 
@@ -47,7 +47,7 @@ Then open <http://localhost:3000>, create a workflow in the editor, and trigger 
 3. **Add a shell node that clones a repo.** The workspace starts empty: nothing clones a repo for you. Drop a **shell** node and write a script that clones one into a subdirectory, for example: `git clone https://github.com/coipond/coi.git /workspace/coi`. Wire the trigger's success edge into it.
 4. **Add an AI node.** Drop an **ai** node and write its prompt, for example: *"In /workspace/coi, add a CHANGELOG entry for the latest commit and stop."* Wire the shell node's success edge into it.
 5. **Pick a coi profile.** Each node can pick its own coi profile; a node that does not pick one uses the seeded **default** profile. The default has no `[network]` block, so it runs in **restricted** mode unless your coi config sets another, and `restricted` allows the public internet: with the defaults, the clone and the model API are reachable (see [Network Profiles](../Configuration/Network-Profiles.md#modes)). For tighter isolation, use a profile with an **allowlist**; the clone node then has to allow `github.com`, and the AI node the model API's domain (for Claude, `api.anthropic.com`).
-6. **Run it.** If you want to look at the edited file after the run, turn on **Retain workspace** first: the workspace is deleted when the run ends without it (see [Workspace, Repos, and Context Files](../Building-Workflows/Workflows.md#workspace-repos-and-context-files)). Hit **Run** and watch the live terminal stream as the agent works. When it finishes, the workflow advances along the node's edges (or ends).
+6. **Run it.** If you want to look at the edited file after the run, turn on **Retain workspace** first; otherwise the workspace is deleted when the run ends (see [Workspace, Repos, and Context Files](../Building-Workflows/Workflows.md#workspace-repos-and-context-files)). Hit **Run** and watch the live terminal stream as the agent works. When it finishes, the workflow advances along the node's edges (or ends).
 7. **Iterate.** Add a **shell** node before the AI node for setup steps (install, build), an **approval** node after the AI node to gate merges, or a failure edge to a notification step.
 
 For what each node does in depth, see [Node Types](../Building-Workflows/Node-Types.md).
