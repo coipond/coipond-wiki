@@ -8,7 +8,7 @@ Each workflow node sets its own `coi_profile`, so a credentialed step and a sand
 
 ## What a Profile Controls
 
-The profile sections you set. For `forward_env`, which decides which secrets reach a session, see [Configuration](index.md).
+A selection of the profile sections you set. For `forward_env` (which stored variables reach a session), see [Configuration](index.md).
 
 <table>
 <thead>
@@ -36,11 +36,11 @@ The profile sections you set. For `forward_env`, which decides which secrets rea
 </tr>
 <tr>
 <td><code>[[mounts]]</code></td>
-<td>Extra host directories to mount into the container: each <code>[[mounts]]</code> entry sets <code>host</code>, <code>container</code>, and <code>readonly</code>.</td>
+<td>Extra host directories to mount into the container: each <code>[[mounts]]</code> entry sets <code>host</code> and <code>container</code>, and an optional <code>readonly</code> (without it the agent can write to the host directory).</td>
 </tr>
 <tr>
 <td><code>[tool]</code></td>
-<td>Which tool to run (<code>name</code>) and how (<code>permission_mode</code>: <code>bypass</code> skips the tool's permission prompts, <code>interactive</code> makes it ask before running commands). For Claude, <code>[tool.claude]</code> sets <code>model</code> and <code>effort_level</code>; a set <code>effort_level</code> fixes the level so the session cannot change it. A value the profile leaves unset comes from its parent profile or the coi config. With none of them set, <code>permission_mode</code> is <code>bypass</code> and Claude uses its own <code>model</code> and <code>effort_level</code>.</td>
+<td>Which tool to run (<code>name</code>) and how (<code>permission_mode</code>: <code>bypass</code> skips the tool's permission prompts, <code>interactive</code> makes it ask before running commands; not every tool honors it, see coi <a href="https://github.com/coipond/coi/wiki/Supported-Tools#permission-mode">Supported Tools</a>). For Claude, <code>[tool.claude]</code> sets <code>model</code> and <code>effort_level</code>; a set <code>effort_level</code> fixes the level so the session cannot change it. A value the profile leaves unset comes from its parent profile or the coi config. With none of them set, <code>permission_mode</code> is <code>bypass</code> and Claude uses its own <code>model</code> and <code>effort_level</code>.</td>
 </tr>
 </tbody>
 </table>
