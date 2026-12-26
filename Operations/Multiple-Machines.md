@@ -2,7 +2,7 @@
 
 CoiPond is built to run as a control plane plus one or more worker nodes, all sharing one PostgreSQL database. This page covers the fleet model, per-node configuration, the process layout, running the control plane in a coi container, and operating the fleet.
 
-On a single machine none of this applies - the defaults make everything run in one place, exactly as before. This page is only needed when you add a second machine.
+On a single machine none of this applies - the defaults make everything run in one place. This page is only needed when you add a second machine.
 
 ## The Model
 
@@ -62,7 +62,7 @@ On the **control plane** run `Procfile.controlplane` - `web` (the UI + terminal 
 
 The control plane needs no Incus of its own, so it doesn't have to run on a bare host or in Docker. Because every CoiPond deployment already has Incus + coi, the cleanest option is to run the control plane as a **persistent coi container** - no extra runtime to install, and no dependency on a public Ruby Docker base image.
 
-The control plane is a plain, long-lived Ruby web app in the container - it never launches session containers (nodes do), so there's **no nested Incus**. It's launched with **coi directly, not via CoiPond**, using a static profile checked in at `deploy/control-plane.toml`. coi's `--profile` flag takes a profile name, not a path, so the file is copied to the user profile location first (see coi [Profiles](https://github.com/coipond/coi/wiki/Profiles)):
+The control plane is a plain, long-lived Ruby web app in the container - it never launches session containers (nodes do), so there's **no nested Incus**. It's launched with **coi directly, not via CoiPond**, using a static profile checked in at `deploy/control-plane.toml`:
 
 - **Persistent + port-publishing.** The profile marks the container `persistent = true` (state lives under `/workspace`) and publishes the ports the fleet needs **from the profile itself** - coi wires Incus proxy devices for each `[[ports.map]]` entry, so **no manual `incus config device add`**:
 
@@ -76,18 +76,18 @@ listen = "0.0.0.0"    # LAN-reachable
 
 A second `db` entry publishes 5432 for nodes when Postgres runs in this container; drop it if Postgres lives elsewhere and point everything at it via `DB_HOST`/`DB_PORT`.
 
-Then:
+coi's `--profile` flag takes a profile name, not a path, so copy the file to the user profile location first (see coi [Profiles](https://github.com/coipond/coi/wiki/Profiles)). Then:
 
 ```shell
 cd /path/to/coi-pond
 mkdir -p ~/.coi/profiles/control-plane
 cp deploy/control-plane.toml ~/.coi/profiles/control-plane/config.toml
-coi shell --profile control-plane --debug     # --debug opens bash instead of the AI tool; coi mounts a normal clone to /workspace by default
+coi shell --profile control-plane --debug     # --debug opens bash instead of the AI tool
 # inside, once: bundle install && yarn install; yarn build && yarn build:css; bin/rails db:prepare
 foreman start -f Procfile.controlplane
 ```
 
-coi reads the copy under `~/.coi/profiles/`, not the checked-in file - after a change to `deploy/control-plane.toml`, copy it again.
+coi mounts the current checkout at `/workspace`, unless it is a linked git worktree or the profile sets `[paths] preserve_workspace_path = true` - then it mounts the checkout at its host path instead. coi reads the copy under `~/.coi/profiles/`, not the checked-in file - after a change to `deploy/control-plane.toml`, copy it again.
 
 Persistence comes entirely from the persistent profile + `/workspace` storage.
 
