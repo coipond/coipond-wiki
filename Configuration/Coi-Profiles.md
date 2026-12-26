@@ -1,6 +1,6 @@
 # Coi Profiles
 
-A coi profile is the TOML document that decides what a session's container gets: its image, resource limits, network policy, security, mounts, and tool config. A workflow node picks one profile, and the container for that node's sessions is built from it. This page covers what a profile controls, what CoiPond adds on top per session, and a full example. For the egress modes, see [Network Profiles](Network-Profiles.md); for the full field list, see the coi [Profiles](https://github.com/coipond/coi/wiki/Profiles) page.
+A coi profile is the TOML document that decides what a session's container gets: its resource limits, network policy, security, mounts, and tool config. A workflow node picks one profile, and the container for that node's sessions is built from it. This page covers what a profile controls, what CoiPond adds on top per session, and a full example. For the egress modes, see [Network Profiles](Network-Profiles.md); for the profile fields, see the coi [Profiles](https://github.com/coipond/coi/wiki/Profiles) page.
 
 ## How A Node Picks A Profile
 
@@ -32,7 +32,7 @@ The sections a CoiPond operator sets most often:
 </tr>
 <tr>
 <td><code>[security]</code></td>
-<td><code>additional_protected_paths</code> adds read-only paths on top of coi's defaults.</td>
+<td><code>additional_protected_paths</code> adds read-only paths on top of coi's defaults. Each path is relative to the workspace root and is protected only when it exists when the session starts; coi skips an absent one.</td>
 </tr>
 <tr>
 <td><code>[[mounts]]</code></td>
@@ -40,12 +40,12 @@ The sections a CoiPond operator sets most often:
 </tr>
 <tr>
 <td><code>[tool]</code></td>
-<td>Which tool to run (<code>name</code>) and how (<code>permission_mode</code>: <code>bypass</code> by default, or <code>interactive</code>). For Claude, <code>[tool.claude]</code> sets <code>model</code> and <code>effort_level</code>; unset, each falls back to Claude Code's own default, and a set <code>effort_level</code> locks the level for the session.</td>
+<td>Which tool to run (<code>name</code>) and how (<code>permission_mode</code>: <code>bypass</code> or <code>interactive</code>). For Claude, <code>[tool.claude]</code> sets <code>model</code> and <code>effort_level</code>; a set <code>effort_level</code> locks the level for the session. A value the profile leaves unset comes from its parent profile or the coi config; only when none of them sets it does the default apply - <code>bypass</code> for <code>permission_mode</code>, the tool's own for <code>model</code> and <code>effort_level</code>.</td>
 </tr>
 </tbody>
 </table>
 
-The coi [Profiles](https://github.com/coipond/coi/wiki/Profiles) page lists every field. coi rejects a profile with a key or value its schema does not know, and CoiPond checks each profile against a fixed coi schema (see the version note in [Getting Started](../Getting-Started/index.md)). Run `coi validate profile <path>` to check one against the schema.
+The coi [Profiles](https://github.com/coipond/coi/wiki/Profiles) page documents the profile fields, but it is not exhaustive and can list a field that CoiPond's fixed schema rejects. coi rejects a profile with a key or value its schema does not know, and CoiPond checks each profile against a fixed coi schema (see the version note in [Getting Started](../Getting-Started/index.md)). `coi validate profile <path>` checks a profile against the schema built into the installed coi, which can be newer than the one CoiPond uses, so a pass does not prove CoiPond accepts the profile.
 
 ## What CoiPond Adds Per Session
 
@@ -61,7 +61,7 @@ The node's base profile is the source; the rendered profile is written per sessi
 
 ## Full Example
 
-A profile that combines these settings: a persistent container with CPU and memory limits, a process cap, an extra protected path, an allowlist network, and Claude with a locked effort level.
+A profile that combines these settings: a persistent container with CPU and memory limits, a process cap, an allowlist network, and Claude with a locked effort level.
 
 ```toml
 [container]
@@ -75,9 +75,6 @@ limit = "8GiB"
 
 [limits.runtime]
 max_processes = 2000
-
-[security]
-additional_protected_paths = ["Makefile"]
 
 [network]
 mode = "allowlist"

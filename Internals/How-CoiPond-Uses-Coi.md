@@ -6,7 +6,7 @@ CoiPond runs every session inside a coi container and drives coi entirely throug
 
 CoiPond uses coi v0.16+ as its container runtime layer. coi provides isolated Incus containers with built-in network isolation, SSH agent forwarding, resource limits, security hardening, and AI tool configuration.
 
-CoiPond drives coi entirely through the CLI (wrapped in `Containers::Commands`, `app/concepts/containers/commands.rb`) - it never talks to `incus` directly. A session's container is described by a per-session coi profile (TOML) and launched with `coi shell --profile`; coi applies the image, mounts, network policy, security hardening, git identity, timezone, and tool config from that profile in one step.
+CoiPond drives coi entirely through the CLI (wrapped in `Containers::Commands`, `app/concepts/containers/commands.rb`) - it never talks to `incus` directly. A session's container is described by a per-session coi profile (TOML) and launched with `coi shell --profile`; coi applies the image, mounts, network policy, security hardening, git identity, timezone, and tool config in one step.
 
 ## Architecture
 
@@ -39,7 +39,7 @@ The session is then prepared (env vars, prompt, context files), the agent is lau
 
 ## The Coi Profile
 
-Everything about a container is expressed in its coi profile TOML - image, resource limits, security, mounts, network policy, git identity, timezone, and tool config. A profile with no `[network]` block takes its network mode from the coi config (see [Network Profiles](../Configuration/Network-Profiles.md)). Operators author profiles as first-class objects (managed under Coi Profiles in the UI); a node picks one, and nodes that do not fall back to the seeded default profile. Session-time overlays (the workspace/storage mounts, git identity, image alias, `persistent` flag, control-plane env) are appended per session by the renderer - operators do not encode those.
+Everything about a container is expressed in its coi profile TOML - image, resource limits, security, mounts, network policy, git identity, timezone, and tool config. A profile with no `[network]` block takes its network mode from the profile it inherits from, or from the coi config (see [Network Profiles](../Configuration/Network-Profiles.md)). Operators author profiles as first-class objects (managed under Coi Profiles in the UI); a node picks one, and nodes that do not fall back to the seeded default profile. Session-time overlays (the workspace/storage mounts, git identity, image alias, `persistent` flag, control-plane env) are appended per session by the renderer - operators do not encode those.
 
 A minimal profile:
 
