@@ -13,7 +13,7 @@ Concretely, it lets you:
 - **Drop into a live terminal** for any session and drive the agent by hand when you want to.
 - Get an **answer prompt** in the UI when an agent asks a question mid-run, instead of a stuck session nobody notices.
 
-Everything runs on your own hardware. There is no SaaS control plane and no data leaving your machines except the agent's own API calls.
+Everything runs on your own hardware, and there is no SaaS control plane. What can leave your machines depends on the network mode in the session's coi profile: in the default `restricted` mode, coi blocks private networks and cloud metadata endpoints but allows the public internet, so the agent can send anything it can read to any public host. Use an `allowlist` profile to limit a session to the hosts you list (see [Network Profiles](../Configuration/Network-Profiles.md)).
 
 ## Use Cases
 
@@ -37,5 +37,15 @@ A few concrete things people build with CoiPond, and how they map to workflow no
 - **Human-in-the-loop** - approval gates and blocked-session handling when an agent asks a question mid-run.
 - **Multi-machine ready** - scale from one box to a fleet of worker nodes sharing one database, with no change to how you author workflows.
 - **Live terminals and visibility** - real-time xterm.js terminal streaming over SSE, admin status and per-node resource views, and centralized error tracking.
+
+## CoiPond or coi
+
+You can use coi on its own, or add CoiPond on top of it.
+
+**coi** is a command-line tool that runs one coding agent in an isolated Incus container. It works without CoiPond, so for a single sandboxed agent run from the command line, coi is enough.
+
+**CoiPond** is built on coi and runs every session through the `coi` CLI, so a CoiPond install needs coi too. Add it when one run becomes many: CoiPond starts sessions from triggers (a cron schedule, a webhook, another workflow, or a manual run), chains them into multi-step workflows with success/failure routing, gates steps behind approvals, gives you a web UI with live terminals, and scales from one machine to a fleet.
+
+A schedule on its own does not need CoiPond. `coi run --prompt` runs the agent on a prompt to completion and exits with the agent's status code, so a cron job on your host can start it. See [Headless Orchestration](https://github.com/coipond/coi/wiki/Headless-Orchestration) for the conditions it needs.
 
 For the mechanics behind all of this, see [How It Works](How-It-Works.md), and to set it up see [Getting Started](index.md).

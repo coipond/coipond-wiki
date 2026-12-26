@@ -1,4 +1,4 @@
-# CoiPond Wiki
+# CoiPond
 
 CoiPond is self-hosted infrastructure for orchestrating autonomous AI coding sessions: it triggers coding-agent runs from events, isolates each one in its own [Incus](https://linuxcontainers.org/incus/) container, and chains them into multi-step workflows. Start with [Why CoiPond](Getting-Started/Why-CoiPond.md) for the value proposition, or jump straight to [Getting Started](Getting-Started/index.md).
 
