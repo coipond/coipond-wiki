@@ -21,6 +21,7 @@ CoiPond is self-hosted infrastructure for orchestrating autonomous AI coding ses
 
 - [Configuration](Configuration/index.md) - environment variables, secrets, job queues, database timeouts, and the worker watchdog
 - [Network Profiles](Configuration/Network-Profiles.md) - open, restricted, allowlist, and learn egress policy
+- [Coi Profiles](Configuration/Coi-Profiles.md) - what a coi profile controls for a node's sessions
 
 ## Operations
 

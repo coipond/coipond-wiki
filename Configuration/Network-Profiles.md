@@ -1,6 +1,6 @@
 # Network Profiles
 
-Network access for a session's container is controlled by the `[network]` section of the coi profile assigned to the node that runs it. This page covers the four modes, how to set a policy, worked examples, and best practices.
+Network access for a session's container is controlled by the `[network]` section of the coi profile assigned to the node that runs it, or by the coi config when that profile sets no `[network]` block (see [Modes](#modes)). This page covers the four modes, how to set a policy, worked examples, and best practices.
 
 There is no separate "network profile" object to manage; network policy is one part of the coi profile, alongside resource limits, security, mounts, and tool config.
 

@@ -39,7 +39,7 @@ The session is then prepared (env vars, prompt, context files), the agent is lau
 
 ## The Coi Profile
 
-Everything about a container is expressed in its coi profile TOML - image, resource limits, security, mounts, network policy, git identity, timezone, and tool config. Operators author profiles as first-class objects (managed under Coi Profiles in the UI); a node picks one, and nodes that do not fall back to the seeded default profile. Session-time overlays (the workspace/storage mounts, git identity, image alias, `persistent` flag, control-plane env) are appended per session by the renderer - operators do not encode those.
+Everything about a container is expressed in its coi profile TOML - image, resource limits, security, mounts, network policy, git identity, timezone, and tool config. A profile with no `[network]` block takes its network mode from the coi config (see [Network Profiles](../Configuration/Network-Profiles.md)). Operators author profiles as first-class objects (managed under Coi Profiles in the UI); a node picks one, and nodes that do not fall back to the seeded default profile. Session-time overlays (the workspace/storage mounts, git identity, image alias, `persistent` flag, control-plane env) are appended per session by the renderer - operators do not encode those.
 
 A minimal profile:
 
