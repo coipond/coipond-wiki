@@ -82,7 +82,7 @@ Then:
 cd /path/to/coi-pond
 mkdir -p ~/.coi/profiles/control-plane
 cp deploy/control-plane.toml ~/.coi/profiles/control-plane/config.toml
-coi shell --profile control-plane     # coi auto-mounts the checkout to /workspace
+coi shell --profile control-plane --debug     # --debug opens bash instead of the AI tool; coi mounts a normal clone to /workspace by default
 # inside, once: bundle install && yarn install; yarn build && yarn build:css; bin/rails db:prepare
 foreman start -f Procfile.controlplane
 ```
