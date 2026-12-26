@@ -4,17 +4,18 @@ This page takes you from an empty machine to your first running workflow: what t
 
 ## Prerequisites
 
-CoiPond shells out to the **`coi`** binary for every container operation (it never talks to `incus` directly). A single-machine setup installs all of this on one host; a separate control plane needs no Incus of its own (see [Deployment](../Operations/Deployment.md)).
+CoiPond shells out to the **`coi`** binary for every container operation (it never talks to `incus` directly). A single-machine setup installs all of this on one host. A separate control plane launches no session containers, so it needs no Incus, nftables, or tmux of its own, and coi only if you run it as a coi container (see [Deployment](../Operations/Deployment.md)).
 
 You need:
 
-- **Incus 6.1 or newer**, on the machines that run sessions. Ubuntu ships 6.0.x, which is too old.
-- **coi**, at least the minimum version in the warning below. CoiPond runs `coi` from `PATH`; override with `COI_BINARY_PATH`.
-- **nftables, with passwordless sudo for `nft`** (see the coi [nftables Setup](https://github.com/coipond/coi/wiki/nftables-Setup)). coi enforces network isolation with nftables, and its default mode is `restricted`, so a default setup needs it. Without nftables a launch fails, except in `open` and `learn` mode with `block_metadata_endpoint = false`. The sudo rule covers `nft` only, not general passwordless sudo. When you run coi's install script in a terminal, it asks before installing a missing nftables and before adding the sudo rule.
+- **Incus 6.1 or newer**, on the machines that run sessions. Ubuntu's current LTS releases ship 6.0.x, which is too old.
+- **coi**, on the machines that run sessions, at least the minimum version in the warning below. CoiPond runs `coi` from `PATH`; override with `COI_BINARY_PATH`.
+- **nftables, with passwordless sudo for `nft`**, on the machines that run sessions (see the coi [nftables Setup](https://github.com/coipond/coi/wiki/nftables-Setup)). coi enforces network isolation with nftables, and its default mode is `restricted`, so a default setup needs it. Without nftables a launch fails, except in `open` and `learn` mode with `block_metadata_endpoint = false`. The sudo rule covers `nft` only, not general passwordless sudo. coi's install script asks before installing a missing nftables and before adding the sudo rule, unless the run is unattended (see below).
+- **tmux**, on the machines that run sessions. CoiPond runs each agent in a host-side `tmux` pane.
 - **PostgreSQL 18**. For development, `docker compose up -d` starts one (database only; the app itself runs via `bin/dev`).
 - **Ruby 4.0**.
 - **Yarn**, for the front-end build (`yarn install`, then `yarn build && yarn build:css`).
-- **SSH agent** on the host (optional, for SSH agent forwarding). Without one, CoiPond uses the key stored in its database.
+- **SSH agent** on the host (optional, for SSH agent forwarding). Without one, CoiPond falls back to a stored key or `~/.ssh/id_coipond`, if you have either (see [Configuration](../Configuration/index.md)).
 
 Install coi with its install script. On Ubuntu/Debian, when Incus is missing or older than 6.1, it offers to install or upgrade Incus from the Zabbly repository. It asks first; an unattended run (no terminal, `CI=true` or `NONINTERACTIVE=1`) does this only with `COI_ASSUME_YES=1`:
 
@@ -45,7 +46,7 @@ Then open <http://localhost:3000>, create a workflow in the editor, and trigger 
 2. **Add a trigger node.** Drop a **trigger** node - this is the entry point. For your first run, leave it as a manual trigger.
 3. **Add a shell node that clones a repo.** The workspace starts empty: nothing clones a repo for you. Drop a **shell** node and write a script that clones one into a subdirectory, for example: `git clone https://github.com/coipond/coi.git /workspace/coi`. Wire the trigger's success edge into it.
 4. **Add an AI node.** Drop an **ai** node and write its prompt, for example: *"In /workspace/coi, add a CHANGELOG entry for the latest commit and stop."* Wire the shell node's success edge into it.
-5. **Pick a coi profile.** Each node picks its own coi profile, so set it on the clone node and the AI node. The profile decides isolation, including network access (its `[network]` block). For anything touching git/GitHub and the model API, use a profile with an **allowlist**; the clone node then has to allow `github.com`. The seeded default profile has no `[network]` block, so it gets its mode from the coi config: **restricted** unless your coi config sets another, and `restricted` allows the public internet, so the clone works (see [Network Profiles](../Configuration/Network-Profiles.md#modes)).
+5. **Pick a coi profile.** Each node picks its own coi profile, so set it on the clone node and the AI node. The profile decides isolation, including network access (its `[network]` block). For anything touching git/GitHub and the model API, use a profile with an **allowlist**; the clone node then has to allow `github.com`. The seeded default profile has no `[network]` block, so it gets its mode from the coi config: **restricted** unless your coi config sets another, and `restricted` allows the public internet, so with coi's default settings the clone works (see [Network Profiles](../Configuration/Network-Profiles.md#modes)).
 6. **Run it.** Hit **Run**. Watch the live terminal stream as the agent works. When it finishes, the workflow advances along the node's edges (or ends). The workspace is deleted when the run ends unless **Retain workspace** is on, so turn it on if you want to look at the edited file afterwards (see [Workspace, Repos, and Context Files](../Building-Workflows/Workflows.md#workspace-repos-and-context-files)).
 7. **Iterate.** Add a **shell** node for setup steps (install, tests), an **approval** node after the AI node to gate merges, or a failure edge to a notification step.
 
