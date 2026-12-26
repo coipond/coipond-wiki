@@ -15,7 +15,7 @@ These are the building blocks CoiPond composes: workflows and their nodes, the t
 <tr><td><strong>Parallel runs</strong></td><td>How many executions of one workflow can run at once (1..10). More triggers queue.</td></tr>
 <tr><td><strong>Concurrency key</strong></td><td>An optional per-workflow template, filled from the trigger payload. Executions with the same key run one at a time.</td></tr>
 <tr><td><strong>coi profile</strong></td><td>The per-session TOML that tells <code>coi</code> how to build the container (image, mounts, network, git, tool config). Rendered fresh per session from the node's base profile plus session overlays.</td></tr>
-<tr><td><strong>Network policy</strong></td><td>The <code>[network]</code> section of a coi profile (open / restricted / allowlist / learn [coi v0.19.0 or newer]), applied by coi when the container launches. Not a separate object - it lives in the coi profile.</td></tr>
+<tr><td><strong>Network policy</strong></td><td>The egress rules for a session's container (open / restricted / allowlist / learn [coi v0.19.0 or newer]), applied by coi when the container launches. Not a separate object - a coi profile's <code>[network]</code> section sets them, and a profile that sets no <code>mode</code> takes it from the profile it inherits from or the coi config (<a href="../Configuration/Network-Profiles.md#modes">Network Profiles</a>).</td></tr>
 <tr><td><strong>Node (machine) / registry</strong></td><td>A worker machine in the fleet. Each self-reports health, image completeness, and its reachable URL into a shared registry via a heartbeat.</td></tr>
 </tbody>
 </table>
