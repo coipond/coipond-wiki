@@ -4,18 +4,28 @@ This page takes you from an empty machine to your first running workflow: what t
 
 ## Prerequisites
 
-CoiPond shells out to the **`coi`** binary for every container operation (it never talks to `incus` directly), so you need Incus and coi installed. coi needs Incus 6.1 or newer; Ubuntu ships 6.0.x, which is too old. coi's install script installs coi. On Ubuntu/Debian, when Incus is missing or older than 6.1, it offers to install or upgrade Incus from the Zabbly repository. It asks first; an unattended run (no terminal, `CI=true` or `NONINTERACTIVE=1`) does this only with `COI_ASSUME_YES=1`:
+CoiPond shells out to the **`coi`** binary for every container operation (it never talks to `incus` directly). A single-machine setup installs all of this on one host; a separate control plane needs no Incus of its own (see [Deployment](../Operations/Deployment.md)).
+
+You need:
+
+- **Incus 6.1 or newer**, on the machines that run sessions. Ubuntu ships 6.0.x, which is too old.
+- **coi**, at least the minimum version in the warning below. CoiPond runs `coi` from `PATH`; override with `COI_BINARY_PATH`.
+- **nftables, with passwordless sudo for `nft`** (see the coi [nftables Setup](https://github.com/coipond/coi/wiki/nftables-Setup)). coi enforces network isolation with nftables, and its default mode is `restricted`, so a default setup needs it. Without nftables a launch fails, except in `open` and `learn` mode with `block_metadata_endpoint = false`. The sudo rule covers `nft` only, not general passwordless sudo. When you run coi's install script in a terminal, it asks before installing a missing nftables and before adding the sudo rule.
+- **PostgreSQL 18**. For development, `docker compose up -d` starts one (database only; the app itself runs via `bin/dev`).
+- **Ruby 4.0**.
+- **Yarn**, for the front-end build (`yarn install`, then `yarn build && yarn build:css`).
+- **SSH agent** on the host (optional, for SSH agent forwarding). Without one, CoiPond uses the key stored in its database.
+
+Install coi with its install script. On Ubuntu/Debian, when Incus is missing or older than 6.1, it offers to install or upgrade Incus from the Zabbly repository. It asks first; an unattended run (no terminal, `CI=true` or `NONINTERACTIVE=1`) does this only with `COI_ASSUME_YES=1`:
 
 ```shell
 curl -fsSL https://raw.githubusercontent.com/coipond/coi/master/install.sh | bash   # coi (or grab a release binary)
 ```
 
-For other distros, or to set up Incus by hand, see the coi [Linux Setup Guide](https://github.com/coipond/coi/wiki/Linux-Setup-Guide). Prebuilt binaries: [coi releases](https://github.com/coipond/coi/releases/latest). CoiPond runs `coi` from `PATH`; override with `COI_BINARY_PATH`.
+For other distros, or to set up Incus by hand, see the coi [Linux Setup Guide](https://github.com/coipond/coi/wiki/Linux-Setup-Guide). Prebuilt binaries: [coi releases](https://github.com/coipond/coi/releases/latest).
 
 !!! warning "Minimum coi version is `v0.16.0`"
     CoiPond checks profiles against the coi `v0.16.0` profile schema, and an older coi rejects profile keys its own schema does not know. Each node's status page (<code>/admin/nodes/&lt;node&gt;/status</code>) checks this: an older coi release shows as an error, a dev build off an older tag as a warning.
-
-You also need **PostgreSQL 18**. For development, `docker compose up -d` starts one (database only; the app itself runs via `bin/dev`).
 
 ## Quick Start
 
@@ -33,10 +43,11 @@ Then open <http://localhost:3000>, create a workflow in the editor, and trigger 
 
 1. **Create a workflow.** From the UI, create a new workflow and open the editor. Give it a name and, optionally, a **system prompt** (standing instructions every AI node inherits).
 2. **Add a trigger node.** Drop a **trigger** node - this is the entry point. For your first run, leave it as a manual trigger.
-3. **Add an AI node.** Drop an **ai** node and write its prompt, for example: *"In /workspace, add a CHANGELOG entry for the latest commit and stop."* Wire the trigger's success edge into it.
-4. **Pick a coi profile.** The node's coi profile decides isolation, including network access (its `[network]` block). For anything touching git/GitHub and the model API, use a profile with an **allowlist**. The seeded default profile has no `[network]` block, so it gets its mode from the coi config: **restricted** unless your coi config sets another (see [Network Profiles](../Configuration/Network-Profiles.md#modes)).
-5. **Run it.** Hit **Run**. Watch the live terminal stream as the agent works. When it finishes, the workflow advances along the node's edges (or ends).
-6. **Iterate.** Add a **shell** node before the AI node to set things up (checkout, install), an **approval** node after it to gate merges, or a failure edge to a notification step.
+3. **Add a shell node that clones a repo.** The workspace starts empty: nothing clones a repo for you. Drop a **shell** node and write a script that clones one into a subdirectory, for example: `git clone https://github.com/coipond/coi.git /workspace/coi`. Wire the trigger's success edge into it.
+4. **Add an AI node.** Drop an **ai** node and write its prompt, for example: *"In /workspace/coi, add a CHANGELOG entry for the latest commit and stop."* Wire the shell node's success edge into it.
+5. **Pick a coi profile.** Each node picks its own coi profile, so set it on the clone node and the AI node. The profile decides isolation, including network access (its `[network]` block). For anything touching git/GitHub and the model API, use a profile with an **allowlist**; the clone node then has to allow `github.com`. The seeded default profile has no `[network]` block, so it gets its mode from the coi config: **restricted** unless your coi config sets another, and `restricted` allows the public internet, so the clone works (see [Network Profiles](../Configuration/Network-Profiles.md#modes)).
+6. **Run it.** Hit **Run**. Watch the live terminal stream as the agent works. When it finishes, the workflow advances along the node's edges (or ends). The workspace is deleted when the run ends unless **Retain workspace** is on, so turn it on if you want to look at the edited file afterwards (see [Workspace, Repos, and Context Files](../Building-Workflows/Workflows.md#workspace-repos-and-context-files)).
+7. **Iterate.** Add a **shell** node for setup steps (install, tests), an **approval** node after the AI node to gate merges, or a failure edge to a notification step.
 
 For what each node does in depth, see [Node Types](../Building-Workflows/Node-Types.md).
 
