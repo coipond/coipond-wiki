@@ -62,7 +62,7 @@ On the **control plane** run `Procfile.controlplane` - `web` (the UI + terminal 
 
 The control plane needs no Incus of its own, so it doesn't have to run on a bare host or in Docker. Because every CoiPond deployment already has Incus + coi, the cleanest option is to run the control plane as a **persistent coi container** - no extra runtime to install, and no dependency on a public Ruby Docker base image.
 
-The control plane is a plain, long-lived Ruby web app in the container - it never launches session containers (nodes do), so there's **no nested Incus**. It's launched with **coi directly, not via CoiPond**, using a static profile checked in at `deploy/control-plane.toml`:
+The control plane is a plain, long-lived Ruby web app in the container - it never launches session containers (nodes do), so there's **no nested Incus**. It's launched with **coi directly, not via CoiPond**, using a static profile checked in at `deploy/control-plane.toml`. coi's `--profile` flag takes a profile name, not a path, so the file is copied to the user profile location first (see coi [Profiles](https://github.com/coipond/coi/wiki/Profiles)):
 
 - **Persistent + port-publishing.** The profile marks the container `persistent = true` (state lives under `/workspace`) and publishes the ports the fleet needs **from the profile itself** - coi wires Incus proxy devices for each `[[ports.map]]` entry, so **no manual `incus config device add`**:
 
@@ -80,10 +80,14 @@ Then:
 
 ```shell
 cd /path/to/coi-pond
-coi shell --profile deploy/control-plane.toml     # coi auto-mounts the checkout to /workspace
+mkdir -p ~/.coi/profiles/control-plane
+cp deploy/control-plane.toml ~/.coi/profiles/control-plane/config.toml
+coi shell --profile control-plane     # coi auto-mounts the checkout to /workspace
 # inside, once: bundle install && yarn install; yarn build && yarn build:css; bin/rails db:prepare
 foreman start -f Procfile.controlplane
 ```
+
+coi reads the copy under `~/.coi/profiles/`, not the checked-in file - after a change to `deploy/control-plane.toml`, copy it again.
 
 Persistence comes entirely from the persistent profile + `/workspace` storage.
 

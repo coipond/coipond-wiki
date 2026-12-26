@@ -4,7 +4,7 @@ CoiPond splits into a control plane and worker nodes, and the control plane need
 
 ## Control Plane
 
-The control plane needs no Incus of its own, so it can run on a bare host, in Docker, or - the cleanest option, since every deployment already has coi - as a **persistent coi container** launched directly from the checked-in `deploy/control-plane.toml` profile (which also publishes the ports the fleet needs).
+The control plane needs no Incus of its own, so it can run on a bare host, in Docker, or - the cleanest option, since every deployment already has coi - as a **persistent coi container** launched from the checked-in `deploy/control-plane.toml` profile (which also publishes the ports the fleet needs). coi's `--profile` flag takes a profile name, not a path, so the file is copied to the user profile location first.
 
 ## Worker Nodes
 
