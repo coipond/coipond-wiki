@@ -13,7 +13,7 @@ Concretely, it lets you:
 - **Drop into a live terminal** for any session and drive the agent by hand when you want to.
 - Get an **answer prompt** in the UI when an agent asks a question mid-run, instead of a stuck session nobody notices.
 
-Everything runs on your own hardware. There is no SaaS control plane and no data leaving your machines except the agent's own API calls.
+Everything runs on your own hardware, and there is no SaaS control plane. With the default network mode of [coi](https://github.com/coipond/coi), the tool that runs each session's container, an agent can still send anything it can read to any public host. [Network Profiles](../Configuration/Network-Profiles.md) tells you how to limit the hosts a session can reach.
 
 ## Use Cases
 
@@ -33,9 +33,17 @@ A few concrete things people build with CoiPond, and how they map to workflow no
 - **Visual workflow editor** - a React canvas for wiring nodes together; workflows are stored as portable [CNCF Serverless Workflow](https://open-workflow-specification.org/) v1.0 documents.
 - **Parallel execution** - up to 10 executions per workflow at once, each in its own isolated containers; triggers over the limit queue until a run ends.
 - **Autonomous *and* interactive sessions** - run an agent headless on a prompt, or drop into a live terminal and drive it yourself.
-- **Isolated by default** - every session runs in its own Incus container via [coi](https://github.com/coipond/coi); what gets mounted and how the network is locked down is decided per session by a **coi profile**.
+- **Isolated by default** - every session runs in its own Incus container via [coi](https://github.com/coipond/coi); a **coi profile** decides what gets mounted, and a session's [network access can be limited](../Configuration/Network-Profiles.md).
 - **Human-in-the-loop** - approval gates and blocked-session handling when an agent asks a question mid-run.
 - **Multi-machine ready** - scale from one box to a fleet of worker nodes sharing one database, with no change to how you author workflows.
 - **Live terminals and visibility** - real-time xterm.js terminal streaming over SSE, admin status and per-node resource views, and centralized error tracking.
 
-For the mechanics behind all of this, see [How It Works](How-It-Works.md), and to set it up see [Getting Started](index.md).
+## CoiPond or coi
+
+**coi** is a command-line tool that runs one coding agent in an isolated Incus container. It works without CoiPond, so for a single sandboxed agent run from the command line, coi is enough.
+
+**CoiPond** is built on coi and runs every session through the `coi` CLI, so a CoiPond install needs coi too. Add it when one run becomes many: CoiPond starts sessions from triggers, chains them into multi-step workflows with success/failure routing, gates steps behind approvals, gives you a web UI with live terminals, and scales from one machine to a fleet.
+
+A schedule on its own does not need CoiPond. `coi run --prompt` runs the agent on a prompt to completion, so a cron job on your host can start it. See [Headless Orchestration](https://github.com/coipond/coi/wiki/Headless-Orchestration) for the conditions it needs.
+
+For the mechanics behind CoiPond, see [How It Works](How-It-Works.md), and to set it up see [Getting Started](index.md).
