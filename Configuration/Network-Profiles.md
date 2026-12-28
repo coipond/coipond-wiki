@@ -34,7 +34,10 @@ mode = "allowlist"
 allowed_domains = [
   "github.com",
   "api.github.com",
-  "githubusercontent.com",
+  "codeload.github.com",
+  "raw.githubusercontent.com",
+  "objects.githubusercontent.com",
+  "release-assets.githubusercontent.com",
   "api.anthropic.com",
 ]
 
@@ -43,7 +46,7 @@ name = "claude"
 permission_mode = "bypass"
 ```
 
-Assign this profile to a node and the agent can reach GitHub and the model API and nothing else; any other request is blocked.
+Assign this profile to a node and the agent can reach GitHub and the model API and nothing else; any other request is blocked. A hostname entry covers that exact hostname only, not its subdomains, so the list names each GitHub host the agent needs.
 
 ## Example: Restricted (Internet, But No Internal Network)
 
