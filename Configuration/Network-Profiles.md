@@ -46,7 +46,7 @@ name = "claude"
 permission_mode = "bypass"
 ```
 
-Assign this profile to a node and the agent can reach GitHub and the model API and nothing else; any other request is blocked. A hostname entry covers that exact hostname only, not its subdomains, so the list names each GitHub host the agent needs.
+Assign this profile to a node and it opens only the hosts in the list. A hostname entry covers that exact hostname only, not its subdomains, so a GitHub host outside the list needs its own entry: `uploads.github.com`, where the API sends release-asset uploads, and `gist.github.com` are two you may need to add. Everything else is blocked, apart from what the coi config adds: the example sets no other `[network]` key, so a `[[network.hosts]]` entry in `~/.coi/config.toml` stays reachable, and `allow_local_network_access = true` there opens the private networks (see [Modes](#modes)).
 
 ## Example: Restricted (Internet, But No Internal Network)
 
