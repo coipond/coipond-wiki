@@ -1,6 +1,6 @@
 # Network Profiles
 
-Network access for a session's container is controlled by the `[network]` section of the coi profile assigned to the node that runs it; when that profile sets no `mode`, the mode comes from the profile it inherits from or the coi config (see [Modes](#modes)). This page covers the four modes, how to set a policy, worked examples, and best practices.
+Network access for a session's container is controlled by the `[network]` section of the coi profile assigned to the node that runs it; when that profile sets no `mode`, the mode comes from the profile it inherits from or the coi config (see [Modes](#modes)). This page covers four modes, how to set a policy, worked examples, and best practices.
 
 There is no separate "network profile" object to manage; network policy is one part of the coi profile, alongside resource limits, security, mounts, and tool config.
 
@@ -8,12 +8,14 @@ coi enforces the policy at the container's network layer (nftables), so it holds
 
 ## Modes
 
-The `[network]` block supports four modes:
+This page describes four `[network]` modes:
 
 - **open** - unrestricted access, except cloud metadata endpoints (`169.254.0.0/16`). Set `block_metadata_endpoint = false` in `[network]` to reach them. When coi cannot use nftables, or `[network]` sets `use_sudo = false`, coi cannot block them: the launch fails with an error and coi deletes or stops a container this launch started. With `block_metadata_endpoint = false`, `open` starts without nftables; a project `.coi/config.toml` cannot set it to `false`.
 - **restricted** - blocks private networks (RFC1918 `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, and `100.64.0.0/10`, the CGNAT range where Tailscale, Headscale and NetBird number their peers) and cloud metadata endpoints (`169.254.0.0/16`), but allows the public internet. In `[network]`, `block_private_networks = false` or `allow_local_network_access = true` lifts the private-network block, and `block_metadata_endpoint = false` the metadata block. Two settings open one private address without lifting the block: a private `[[network.hosts]]` entry (see coi [Static Host Entries](https://github.com/coipond/coi/wiki/Static-Host-Entries)) and a resolver in `dns_servers`, on port 53 (see coi [DNS Resolver Pinning](https://github.com/coipond/coi/wiki/Network-Isolation#dns-resolver-pinning-dns_servers)). Use it when a run needs the internet but must not reach your internal network or those peers.
 - **allowlist** - only the named domains and `[[network.hosts]]` entries (on their `ports` if set) are reachable; everything else is blocked, including private networks and cloud metadata endpoints (the ranges listed for `restricted`), even when an allowed name resolves there. In `[network]`, `allow_local_network_access = true` opens the private networks, but not the metadata endpoints; `block_private_networks` has no effect in this mode. See coi [Allowlist Mode](https://github.com/coipond/coi/wiki/Network-Isolation#allowlist-mode) for the port limits and for reaching metadata endpoints. Best for credential-sensitive runs (it minimizes where a leaked token could be sent).
 - **learn** - filters like `open` and suggests an `allowed_domains` list for `allowlist` from the destinations the container reached. It needs coi v0.19.0 or newer; an older coi rejects the profile. coi never applies the list, and its entries are addresses, not names: review each one before you use it. When coi cannot use nftables (`nft` not installed, no passwordless sudo for it, or `use_sudo = false`), the launch fails with an error and coi deletes or stops a container this launch started; with `block_metadata_endpoint = false` it starts without nftables and then records nothing. See coi [Learn Mode](https://github.com/coipond/coi/wiki/Network-Isolation#learn-mode) for what it records and where coi prints the list.
+
+coi has a fifth mode, `none`: allowlist mode with no outbound network beyond the gateway's DHCP and ping (see coi [None Mode](https://github.com/coipond/coi-wiki/blob/master/Security/Network-Isolation.md#none-mode)). A CoiPond profile cannot set it: CoiPond checks each profile against a fixed coi schema that does not accept `none` (see [Coi Profiles](Coi-Profiles.md)). A session can still run in `none` when the mode comes from the coi config rather than the profile and the installed coi has the mode.
 
 coi's built-in default is **restricted**. A profile whose `[network]` block sets no `mode` (including one with no `[network]` block) gets the mode of the profile it inherits from (`inherits`), if that one sets it; otherwise the mode of the merged coi config: the built-in `restricted`, then `~/.coi/config.toml`, the current directory's `.coi/config.toml`, and the file `$COI_CONFIG` points at. When the workspace is not the current directory (`-w` or an alias), coi then applies the workspace's `.coi/config.toml` on top. A project `.coi/config.toml` (current directory or workspace) cannot set `open` or `learn`.
 
@@ -39,6 +41,7 @@ allowed_domains = [
   "objects.githubusercontent.com",
   "release-assets.githubusercontent.com",
   "api.anthropic.com",
+  "platform.claude.com",
 ]
 
 [tool]
