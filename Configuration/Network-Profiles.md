@@ -39,6 +39,7 @@ allowed_domains = [
   "objects.githubusercontent.com",
   "release-assets.githubusercontent.com",
   "api.anthropic.com",
+  "platform.claude.com",
 ]
 
 [tool]

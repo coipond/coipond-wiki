@@ -82,6 +82,7 @@ allowed_domains = [
   "github.com",
   "api.github.com",
   "api.anthropic.com",
+  "platform.claude.com",
 ]
 
 [tool]
