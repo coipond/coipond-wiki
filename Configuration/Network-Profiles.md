@@ -1,6 +1,6 @@
 # Network Profiles
 
-Network access for a session's container is controlled by the `[network]` section of the coi profile assigned to the node that runs it; when that profile sets no `mode`, the mode comes from the profile it inherits from or the coi config (see [Modes](#modes)). This page covers the four modes a CoiPond profile can set, how to set a policy, worked examples, and best practices.
+Network access for a session's container is controlled by the `[network]` section of the coi profile assigned to the node that runs it; when that profile sets no `mode`, the mode comes from the profile it inherits from or the coi config (see [Modes](#modes)). This page covers four modes, how to set a policy, worked examples, and best practices.
 
 There is no separate "network profile" object to manage; network policy is one part of the coi profile, alongside resource limits, security, mounts, and tool config.
 
@@ -8,7 +8,7 @@ coi enforces the policy at the container's network layer (nftables), so it holds
 
 ## Modes
 
-A CoiPond profile's `[network]` block supports four modes:
+This page describes four `[network]` modes:
 
 - **open** - unrestricted access, except cloud metadata endpoints (`169.254.0.0/16`). Set `block_metadata_endpoint = false` in `[network]` to reach them. When coi cannot use nftables, or `[network]` sets `use_sudo = false`, coi cannot block them: the launch fails with an error and coi deletes or stops a container this launch started. With `block_metadata_endpoint = false`, `open` starts without nftables; a project `.coi/config.toml` cannot set it to `false`.
 - **restricted** - blocks private networks (RFC1918 `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, and `100.64.0.0/10`, the CGNAT range where Tailscale, Headscale and NetBird number their peers) and cloud metadata endpoints (`169.254.0.0/16`), but allows the public internet. In `[network]`, `block_private_networks = false` or `allow_local_network_access = true` lifts the private-network block, and `block_metadata_endpoint = false` the metadata block. Two settings open one private address without lifting the block: a private `[[network.hosts]]` entry (see coi [Static Host Entries](https://github.com/coipond/coi/wiki/Static-Host-Entries)) and a resolver in `dns_servers`, on port 53 (see coi [DNS Resolver Pinning](https://github.com/coipond/coi/wiki/Network-Isolation#dns-resolver-pinning-dns_servers)). Use it when a run needs the internet but must not reach your internal network or those peers.
